@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "observedAt": "2026-11-07T18:23:19.132Z",
+  "commonHeight": 12841,
+  "commonHash": "0xd285a73abe18d5df46a21cdf3ef61dcd6c24c8973c7033f745f5629cb356382a",
+  "nodes": [
+    {
+      "id": "node1",
+      "head": 12841
+    },
+    {
+      "id": "node2",
+      "head": 12841
+    },
+    {
+      "id": "node3",
+      "head": 12841
+    },
+    {
+      "id": "node4",
+      "head": 12841
+    },
+    {
+      "id": "node5",
+      "head": 12841
+    },
+    {
+      "id": "node6",
+      "head": 12841
+    }
+  ],
+  "contractAddress": "0x7310F61d8c62C0b733eFa7bc99a66Edab4Ba95e6",
+  "retirementTransaction": "0x0d16fcb9634122fe28212d88a166d6cdea57b98e5679b13f7cd90edaf9e876d3",
+  "retirementBlock": 12797,
+  "retirementGasUsed": "291328",
+  "codeSha256": "bb07cc2773b2eef088fda61dce6d47f2caa8ea30210d984ef706304f09e4c99f",
+  "journalSuffix": "7ec049193cce"
+}

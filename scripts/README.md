@@ -2,6 +2,12 @@ Run the existing validators on Linux with Java and Besu installed. The recovered
 databases identify Besu 25.9.0; use that version to reproduce the original
 environment. The manager does not install software or migrate databases.
 
+Use `system.sh up --deploy`, `add-node.sh NODE --level LEVEL`, and
+`delete-node.sh NODE` with `--config CONFIG` for the integrated lifecycle.
+Deletion is a voluntary exit signed by that node. See the
+[node lifecycle guide](../docs/NODE_LIFECYCLE.md) for admission voting,
+predecessor/successor preservation, resumable failures and API commands.
+
 The example network uses physical `Blockchain/node1/` through
 `Blockchain/node6/` directories and matching IDs `node1` through `node6`.
 Every node has its own `data/` directory for Besu storage/signing identity

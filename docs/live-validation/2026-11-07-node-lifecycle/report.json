@@ -1,0 +1,463 @@
+{
+  "startedAt": "2026-11-07T18:20:08.319Z",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "new node confirmed as a QBFT validator and HAC participant on all seven endpoints",
+      "passed": true,
+      "address": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986"
+    },
+    {
+      "name": "independent workers synchronize the new node's predecessor and successor paths",
+      "passed": true
+    },
+    {
+      "name": "voluntary retirement removes validator membership and stops its processes",
+      "passed": true
+    },
+    {
+      "name": "six validators retain consensus and survivor paths synchronize after removal",
+      "passed": true
+    },
+    {
+      "name": "surviving predecessor decrypts new data; retired node's cached key is rejected",
+      "passed": true
+    },
+    {
+      "name": "read-only HTTP API exposes retired nodes, deleted labels, bypass edges and schemas",
+      "passed": true
+    }
+  ],
+  "contractAddress": "0x7310F61d8c62C0b733eFa7bc99a66Edab4Ba95e6",
+  "startBlock": 12746,
+  "genesisHash": "0xfdfcf803b0bd84e876464d8d23d390fe2403ddac6fef0bbb7c74a7d85be18cf7",
+  "before": {
+    "snapshot": {
+      "blockNumber": 12789,
+      "blockHash": "0x17e2e8499ae16cbdfb37528a7cf388e7549224de54aa30d5f4c6d03269120eb1"
+    },
+    "nodes": [
+      {
+        "id": "node1",
+        "address": "0x04968c22D81354eF41b52F7C7058aecB830401D9",
+        "registered": true,
+        "deleted": false,
+        "level": 0,
+        "publicKey": "0x0437dbcdbef3ed6f5d39de114bfd5995b078a92b61b7df600a68184389afe975b289055cf2b276b536649dc8dedefb724cd0b786e4ca51834808ea243982dea5a1",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": [
+          "0xA296092fcc5C792B239d6Fc516524B9A7AE90986"
+        ]
+      },
+      {
+        "id": "node2",
+        "address": "0x130749Ab3d49dA8Bc41DDA408b5Bc4432215D525",
+        "registered": true,
+        "deleted": false,
+        "level": 1,
+        "publicKey": "0x045edea9d74432290f45d71425ae8feae600487dbe90b75212e38097606c7d1ad05abb37d811c3489578eb15bbdceb8ee2763448b3df91aff6c8eb137422daa00c",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node3",
+        "address": "0x7f7f964CF3B69a2d74e09eF8dc45df4878EC5564",
+        "registered": true,
+        "deleted": false,
+        "level": 1,
+        "publicKey": "0x047f8a903fe19ded0a4630323194234074aa3d4b76d7cd52268aed35ea9a5d33347b4aa113e5194ba40d37c6c0ddf94416a21587e66cc11f8857d166519af480c0",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node4",
+        "address": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "registered": true,
+        "deleted": false,
+        "level": 2,
+        "publicKey": "0x043e2310959702dd1396e5a029a905c20bf0cebbd2114cab7cea94c2301a2c7d704f9d11a059ef2f58b6d224027f5c004d62ac2ef7e93acdaeef7947a855cac989",
+        "requiredKeyEpoch": "3",
+        "publishedKeyEpoch": "3",
+        "keyGeneration": "2",
+        "status": "active",
+        "predecessors": [
+          "0xA296092fcc5C792B239d6Fc516524B9A7AE90986"
+        ],
+        "successors": [
+          "0xF81d9A88f35e78D373c9A9d87D13af43289949CF"
+        ]
+      },
+      {
+        "id": "node7",
+        "address": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+        "registered": true,
+        "deleted": false,
+        "level": 1,
+        "publicKey": "0x045a8a850fbc4bae3980694a5f62ee43e268b7960f42d4182ee29afb13c16eb0216ef6cd4669163b70e24784ebac4c69c92c316b427e78f5a51879421ea0590e9a",
+        "requiredKeyEpoch": "1",
+        "publishedKeyEpoch": "1",
+        "keyGeneration": "2",
+        "status": "active",
+        "predecessors": [
+          "0x04968c22D81354eF41b52F7C7058aecB830401D9"
+        ],
+        "successors": [
+          "0x85d149127541A34D65da53A8cC2f10B021180652"
+        ]
+      },
+      {
+        "id": "node5",
+        "address": "0xF10E4914242C294236bF228b51281eb29f9D4940",
+        "registered": true,
+        "deleted": false,
+        "level": 2,
+        "publicKey": "0x04d3f6f4e1eb169299e4eac5f3e56db7bcc913dbda78b9d0bdb124f6c8bcd27f58cc4f983c5d0ad9dcd8d75149d957d165fa9b8d5fc44f87bc52849996cc5a025b",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node6",
+        "address": "0xF81d9A88f35e78D373c9A9d87D13af43289949CF",
+        "registered": true,
+        "deleted": false,
+        "level": 3,
+        "publicKey": "0x041a1c062c10e19963ac5614eaa4e79043408ceec10a4ac66d1ab52c8c82208b8da1a599b01ef87a6d762030461f6176de2aa3b9756bbb6a7f568b594073df0fd1",
+        "requiredKeyEpoch": "3",
+        "publishedKeyEpoch": "3",
+        "keyGeneration": "2",
+        "status": "active",
+        "predecessors": [
+          "0x85d149127541A34D65da53A8cC2f10B021180652"
+        ],
+        "successors": []
+      }
+    ],
+    "page": {
+      "offset": 0,
+      "limit": 200,
+      "total": 7,
+      "nextOffset": null
+    },
+    "discovery": {
+      "complete": true,
+      "nextFromBlock": null
+    }
+  },
+  "after": {
+    "snapshot": {
+      "blockNumber": 12818,
+      "blockHash": "0xc9d6fa4ee49df61c3ce19d10d4d2b90be4a91b77fd69e6a1258f247064eebbc6"
+    },
+    "nodes": [
+      {
+        "id": "node1",
+        "address": "0x04968c22D81354eF41b52F7C7058aecB830401D9",
+        "registered": true,
+        "deleted": false,
+        "level": 0,
+        "publicKey": "0x0437dbcdbef3ed6f5d39de114bfd5995b078a92b61b7df600a68184389afe975b289055cf2b276b536649dc8dedefb724cd0b786e4ca51834808ea243982dea5a1",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": [
+          "0x85d149127541A34D65da53A8cC2f10B021180652"
+        ]
+      },
+      {
+        "id": "node2",
+        "address": "0x130749Ab3d49dA8Bc41DDA408b5Bc4432215D525",
+        "registered": true,
+        "deleted": false,
+        "level": 1,
+        "publicKey": "0x045edea9d74432290f45d71425ae8feae600487dbe90b75212e38097606c7d1ad05abb37d811c3489578eb15bbdceb8ee2763448b3df91aff6c8eb137422daa00c",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node3",
+        "address": "0x7f7f964CF3B69a2d74e09eF8dc45df4878EC5564",
+        "registered": true,
+        "deleted": false,
+        "level": 1,
+        "publicKey": "0x047f8a903fe19ded0a4630323194234074aa3d4b76d7cd52268aed35ea9a5d33347b4aa113e5194ba40d37c6c0ddf94416a21587e66cc11f8857d166519af480c0",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node4",
+        "address": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "registered": true,
+        "deleted": false,
+        "level": 2,
+        "publicKey": "0x04ab0dd64c2a560011bd8aa0584852fd9cec7c5b16bf7f94c54f8d6a84aa28a6e4ecaaccd2a2536753bfa5a585589ac3dae5bac06fb62030ec303968121f575528",
+        "requiredKeyEpoch": "4",
+        "publishedKeyEpoch": "4",
+        "keyGeneration": "3",
+        "status": "active",
+        "predecessors": [
+          "0x04968c22D81354eF41b52F7C7058aecB830401D9"
+        ],
+        "successors": [
+          "0xF81d9A88f35e78D373c9A9d87D13af43289949CF"
+        ]
+      },
+      {
+        "id": "node7",
+        "address": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+        "registered": true,
+        "deleted": true,
+        "level": 1,
+        "publicKey": "0x045a8a850fbc4bae3980694a5f62ee43e268b7960f42d4182ee29afb13c16eb0216ef6cd4669163b70e24784ebac4c69c92c316b427e78f5a51879421ea0590e9a",
+        "requiredKeyEpoch": "1",
+        "publishedKeyEpoch": "1",
+        "keyGeneration": "2",
+        "status": "deleted",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node5",
+        "address": "0xF10E4914242C294236bF228b51281eb29f9D4940",
+        "registered": true,
+        "deleted": false,
+        "level": 2,
+        "publicKey": "0x04d3f6f4e1eb169299e4eac5f3e56db7bcc913dbda78b9d0bdb124f6c8bcd27f58cc4f983c5d0ad9dcd8d75149d957d165fa9b8d5fc44f87bc52849996cc5a025b",
+        "requiredKeyEpoch": "0",
+        "publishedKeyEpoch": "0",
+        "keyGeneration": "1",
+        "status": "active",
+        "predecessors": [],
+        "successors": []
+      },
+      {
+        "id": "node6",
+        "address": "0xF81d9A88f35e78D373c9A9d87D13af43289949CF",
+        "registered": true,
+        "deleted": false,
+        "level": 3,
+        "publicKey": "0x04bef0ba3fb935763841c9fbcf95901b8892279cbb03657347bd3ed08fb64dd78b00f5aedc4013f1cd7bc93b1cd61b0560b4572511167ec70fa85911258dcfce38",
+        "requiredKeyEpoch": "4",
+        "publishedKeyEpoch": "4",
+        "keyGeneration": "3",
+        "status": "active",
+        "predecessors": [
+          "0x85d149127541A34D65da53A8cC2f10B021180652"
+        ],
+        "successors": []
+      }
+    ],
+    "page": {
+      "offset": 0,
+      "limit": 200,
+      "total": 7,
+      "nextOffset": null
+    },
+    "discovery": {
+      "complete": true,
+      "nextFromBlock": null
+    }
+  },
+  "edges": {
+    "snapshot": {
+      "blockNumber": 12818,
+      "blockHash": "0xc9d6fa4ee49df61c3ce19d10d4d2b90be4a91b77fd69e6a1258f247064eebbc6"
+    },
+    "edges": [
+      {
+        "from": "0x04968c22D81354eF41b52F7C7058aecB830401D9",
+        "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "fromId": "node1",
+        "toId": "node4",
+        "relationshipActive": true,
+        "synchronized": true,
+        "deleted": false,
+        "status": "active",
+        "versionCount": "1",
+        "latest": {
+          "index": "0",
+          "from": "0x04968c22D81354eF41b52F7C7058aecB830401D9",
+          "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+          "enc_pk_to": "0x04eefda5add13a26c1f126ecf38ad3c98fc7bc963d0b2545909a9c704860d4e963aa8142a4f85da1d9fee31e42d055426421ae4af69c257ccba043ea22b8fc9ab83fea5fc6f2bf0899a7a4a0986f706c679f138a70d75deb447700d66c942286fa0a54c87d85adbf179d88605fba42ee6d1c15c156346e25e8dfa304e3",
+          "e_under": "0x596d8265fa4a3b37b2a98038f7b884dc616f84b2019daa6244838b195a72c24dbe0886e356c6e44a265c5605662fd100ddeff754743de76fddf3f5a4",
+          "version": "1",
+          "timestamp": "1794075752",
+          "deleted": false
+        },
+        "pendingRequest": null,
+        "labelGenerations": {
+          "authorizer": "1",
+          "resource": "3"
+        }
+      },
+      {
+        "from": "0x04968c22D81354eF41b52F7C7058aecB830401D9",
+        "to": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+        "fromId": "node1",
+        "toId": "node7",
+        "relationshipActive": false,
+        "synchronized": false,
+        "deleted": true,
+        "status": "deleted",
+        "versionCount": "1",
+        "latest": {
+          "index": "0",
+          "from": "0x04968c22D81354eF41b52F7C7058aecB830401D9",
+          "to": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+          "enc_pk_to": "0x0498aab69f97f5f45c6daff4b1ed4763cbe7a378f90cda1f6bef1441a9b2e3da4f6528ca5caed04ec91c64a7fa1aa09dd42b120a65ff0d5c19128eebe956e6caa8a68c5935644923034fff82411ab0557f75ca1cb673ac490024d73d092255f8bf6b4bd50d9b19fa2e403808cc93ec22610c97a40e6eef4e0bce39d6b8",
+          "e_under": "0xeb94a00014ada1ea748d024cc6972e60579c057736d308146dcbb932e31b397aa881f330c59faa58a2758ef00694c1ae5bd1368c4caae49ae4e4e3e5",
+          "version": "1",
+          "timestamp": "1794075646",
+          "deleted": true
+        },
+        "pendingRequest": null,
+        "labelGenerations": {
+          "authorizer": "1",
+          "resource": "2"
+        }
+      },
+      {
+        "from": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "to": "0xF81d9A88f35e78D373c9A9d87D13af43289949CF",
+        "fromId": "node4",
+        "toId": "node6",
+        "relationshipActive": true,
+        "synchronized": true,
+        "deleted": false,
+        "status": "active",
+        "versionCount": "2",
+        "latest": {
+          "index": "1",
+          "from": "0x85d149127541A34D65da53A8cC2f10B021180652",
+          "to": "0xF81d9A88f35e78D373c9A9d87D13af43289949CF",
+          "enc_pk_to": "0x043cf4eabb4d81024e1cc8cc724347477874f65e786af61238ac6ecb32fd1683ffe61d3e63009b54e5db4572386c2dadc042e7625156df567a6b9a969bce30367555fe7452636f1fe437e664b1b4bf1aa0e7c1d0f178230ee1e58c45135ed0d4432cdc7bc0d744e6a7e5287c90a9c93476ecc55f7f5adc5fec6630a21c",
+          "e_under": "0x57c8259cee524b214573a96186ad549ffe1af5398f518f79dc2a7dbec3be90317582d1a3caebdd088da3b1c0183023a823089c285a08e49d139dd45d",
+          "version": "2",
+          "timestamp": "1794075746",
+          "deleted": false
+        },
+        "pendingRequest": null,
+        "labelGenerations": {
+          "authorizer": "3",
+          "resource": "3"
+        }
+      },
+      {
+        "from": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+        "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "fromId": "node7",
+        "toId": "node4",
+        "relationshipActive": false,
+        "synchronized": false,
+        "deleted": true,
+        "status": "deleted",
+        "versionCount": "1",
+        "latest": {
+          "index": "0",
+          "from": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+          "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+          "enc_pk_to": "0x0491acb1de92e417b091075998c8804fb0f7a1809f78b52d4ca64f2e812bed4145757b78597cd6230c131aa3b6cb8371dae86a4b1ca2931e18ea673293a8169b9241d7f6f3376adf2a591c3b3cbf57d44a5fb11fbda3d510bfc5f040258b771b7ed184d86a7aa55110843e7ead7b0be09f09bdde9b9bec02de3fdbb947",
+          "e_under": "0x89c96e64a523bdcf0d6eae54d9d23858484d414167e30ed62a10d6abd629caebbfb2c27ad026e66c57fb565ca22e9909430b2962c410eced2755b14d",
+          "version": "1",
+          "timestamp": "1794075682",
+          "deleted": true
+        },
+        "pendingRequest": null,
+        "labelGenerations": {
+          "authorizer": "2",
+          "resource": "2"
+        }
+      }
+    ],
+    "page": {
+      "offset": 0,
+      "limit": 200,
+      "total": 4,
+      "nextOffset": null
+    },
+    "discovery": {
+      "fromBlock": 12746,
+      "toBlock": 12818,
+      "complete": true,
+      "nextFromBlock": null
+    }
+  },
+  "history": {
+    "snapshot": {
+      "blockNumber": 12819,
+      "blockHash": "0xdb780c9c5e0d4eccaf6c431baba9326e26d527dde1ae97a717dbd1e08712e637"
+    },
+    "edge": {
+      "from": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+      "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+      "fromId": "node7",
+      "toId": "node4",
+      "relationshipActive": false,
+      "synchronized": false,
+      "deleted": true,
+      "status": "deleted",
+      "versionCount": "1",
+      "latest": {
+        "index": "0",
+        "from": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+        "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "enc_pk_to": "0x0491acb1de92e417b091075998c8804fb0f7a1809f78b52d4ca64f2e812bed4145757b78597cd6230c131aa3b6cb8371dae86a4b1ca2931e18ea673293a8169b9241d7f6f3376adf2a591c3b3cbf57d44a5fb11fbda3d510bfc5f040258b771b7ed184d86a7aa55110843e7ead7b0be09f09bdde9b9bec02de3fdbb947",
+        "e_under": "0x89c96e64a523bdcf0d6eae54d9d23858484d414167e30ed62a10d6abd629caebbfb2c27ad026e66c57fb565ca22e9909430b2962c410eced2755b14d",
+        "version": "1",
+        "timestamp": "1794075682",
+        "deleted": true
+      },
+      "pendingRequest": null,
+      "labelGenerations": {
+        "authorizer": "2",
+        "resource": "2"
+      }
+    },
+    "versions": [
+      {
+        "index": "0",
+        "from": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986",
+        "to": "0x85d149127541A34D65da53A8cC2f10B021180652",
+        "enc_pk_to": "0x0491acb1de92e417b091075998c8804fb0f7a1809f78b52d4ca64f2e812bed4145757b78597cd6230c131aa3b6cb8371dae86a4b1ca2931e18ea673293a8169b9241d7f6f3376adf2a591c3b3cbf57d44a5fb11fbda3d510bfc5f040258b771b7ed184d86a7aa55110843e7ead7b0be09f09bdde9b9bec02de3fdbb947",
+        "e_under": "0x89c96e64a523bdcf0d6eae54d9d23858484d414167e30ed62a10d6abd629caebbfb2c27ad026e66c57fb565ca22e9909430b2962c410eced2755b14d",
+        "version": "1",
+        "timestamp": "1794075682",
+        "deleted": true,
+        "superseded": false
+      }
+    ],
+    "page": {
+      "offset": 0,
+      "limit": 50,
+      "total": "1",
+      "nextOffset": null
+    }
+  },
+  "endBlock": 12819,
+  "completedAt": "2026-11-07T18:22:34.881Z"
+}

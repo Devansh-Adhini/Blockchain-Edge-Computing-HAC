@@ -17,6 +17,9 @@ function loadNetwork(filename = process.env.HAC_NETWORK_CONFIG) {
   const directories = new Set();
   const cryptoDirectories = new Set();
   for (const node of config.nodes) {
+    for (const flag of ["joining", "retired"]) {
+      if (node[flag] !== undefined && typeof node[flag] !== "boolean") throw new Error(`Invalid ${flag} flag for ${node.id}`);
+    }
     const canonicalId = process.platform === "win32" ? String(node.id).toLowerCase() : node.id;
     if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(node.id || "") || node.id.toLowerCase() === "all" || ids.has(canonicalId)) throw new Error("Invalid or duplicate node ID");
     if (!ethers.utils.isAddress(node.address) || addresses.has(node.address.toLowerCase())) throw new Error("Invalid or duplicate node address");

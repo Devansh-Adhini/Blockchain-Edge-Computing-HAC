@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hac:ledger:v1",
+  "title": "HAC public ledger API",
+  "description": "Read-only responses. Contract state in one response shares a checked snapshot; client version and peer count are current endpoint observations. Epochs, generations, versions, request IDs and timestamps are decimal strings. Predecessors and successors are direct active neighbours, not transitive closures. Public keys and encrypted labels are public ledger data; private keys and filesystem paths are never returned.",
+  "$defs": {
+    "address": {"type": "string", "pattern": "^0x[0-9a-fA-F]{40}$"},
+    "decimal": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
+    "bytes": {"type": "string", "pattern": "^0x([0-9a-fA-F]{2})*$"},
+    "snapshot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blockNumber", "blockHash"],
+      "properties": {"blockNumber": {"type": "integer", "minimum": 0}, "blockHash": {"type": "string", "pattern": "^0x[0-9a-fA-F]{64}$"}}
+    },
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "address", "registered", "deleted", "level", "publicKey", "requiredKeyEpoch", "publishedKeyEpoch", "keyGeneration", "status", "predecessors", "successors"],
+      "properties": {
+        "id": {"type": "string"}, "address": {"$ref": "#/$defs/address"},
+        "registered": {"type": "boolean"}, "deleted": {"type": "boolean"},
+        "level": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "publicKey": {"$ref": "#/$defs/bytes"},
+        "requiredKeyEpoch": {"$ref": "#/$defs/decimal"}, "publishedKeyEpoch": {"$ref": "#/$defs/decimal"}, "keyGeneration": {"$ref": "#/$defs/decimal"},
+        "status": {"enum": ["unregistered", "active", "pending-rekey", "deleted"]},
+        "predecessors": {"type": "array", "items": {"$ref": "#/$defs/address"}}, "successors": {"type": "array", "items": {"$ref": "#/$defs/address"}}
+      }
+    },
+    "label": {
+      "type": "object", "additionalProperties": false,
+      "required": ["index", "from", "to", "enc_pk_to", "e_under", "version", "timestamp", "deleted"],
+      "properties": {
+        "index": {"$ref": "#/$defs/decimal"}, "from": {"$ref": "#/$defs/address"}, "to": {"$ref": "#/$defs/address"},
+        "enc_pk_to": {"$ref": "#/$defs/bytes"}, "e_under": {"$ref": "#/$defs/bytes"},
+        "version": {"$ref": "#/$defs/decimal"}, "timestamp": {"$ref": "#/$defs/decimal"}, "deleted": {"type": "boolean"},
+        "superseded": {"type": "boolean", "description": "Present in version history; true when a newer version exists, independent of the immutable deleted flag."}
+      }
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["from", "to", "fromId", "toId", "relationshipActive", "synchronized", "deleted", "status", "versionCount", "latest", "pendingRequest", "labelGenerations"],
+      "properties": {
+        "from": {"$ref": "#/$defs/address"}, "to": {"$ref": "#/$defs/address"}, "fromId": {"type": "string"}, "toId": {"type": "string"},
+        "relationshipActive": {"type": "boolean"}, "synchronized": {"type": "boolean"}, "deleted": {"type": "boolean"},
+        "status": {"enum": ["active", "pending-rekey", "pending-approval", "deleted", "legacy", "absent"]},
+        "versionCount": {"$ref": "#/$defs/decimal"}, "latest": {"anyOf": [{"$ref": "#/$defs/label"}, {"type": "null"}]},
+        "pendingRequest": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["id", "adding", "resolved"], "properties": {"id": {"$ref": "#/$defs/decimal"}, "adding": {"type": "boolean"}, "resolved": {"type": "boolean"}}}]},
+        "labelGenerations": {"anyOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["authorizer", "resource"], "properties": {"authorizer": {"$ref": "#/$defs/decimal"}, "resource": {"$ref": "#/$defs/decimal"}}}]}
+      }
+    },
+    "page": {
+      "type": "object", "additionalProperties": false, "required": ["offset", "limit", "total", "nextOffset"],
+      "properties": {"offset": {"type": "integer", "minimum": 0}, "limit": {"type": "integer", "minimum": 1, "maximum": 200}, "total": {"type": ["integer", "string"]}, "nextOffset": {"type": ["integer", "string", "null"]}}
+    },
+    "discovery": {
+      "type": "object", "required": ["complete", "nextFromBlock"],
+      "description": "Event discovery is bounded. If complete is false, retain discovered pairs and continue from nextFromBlock using the SAME snapshot blockNumber. total/page cover only the discovered set, not the whole chain. Active adjacency is included immediately on contracts with enumeration support.",
+      "properties": {"fromBlock": {"type": "integer"}, "toBlock": {"type": "integer"}, "complete": {"type": "boolean"}, "nextFromBlock": {"type": ["integer", "null"]}}
+    },
+    "nodeList": {"type": "object", "required": ["snapshot", "nodes", "page", "discovery"], "properties": {"snapshot": {"$ref": "#/$defs/snapshot"}, "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}}, "page": {"$ref": "#/$defs/page"}, "discovery": {"$ref": "#/$defs/discovery"}}},
+    "nodeInfo": {"type": "object", "required": ["snapshot", "node"], "properties": {"snapshot": {"$ref": "#/$defs/snapshot"}, "node": {"$ref": "#/$defs/node"}}},
+    "edgeList": {"type": "object", "required": ["snapshot", "edges", "page", "discovery"], "properties": {"snapshot": {"$ref": "#/$defs/snapshot"}, "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}}, "page": {"$ref": "#/$defs/page"}, "discovery": {"$ref": "#/$defs/discovery"}}},
+    "edgeHistory": {"type": "object", "required": ["snapshot", "edge", "versions", "page"], "properties": {"snapshot": {"$ref": "#/$defs/snapshot"}, "edge": {"$ref": "#/$defs/edge"}, "versions": {"type": "array", "items": {"$ref": "#/$defs/label"}}, "page": {"$ref": "#/$defs/page"}}},
+    "blockchain": {"type": "object", "additionalProperties": false, "required": ["chainId", "contractAddress", "clientVersion", "peerCount", "validators", "rekeyEpoch"], "properties": {"chainId": {"type": "integer"}, "contractAddress": {"$ref": "#/$defs/address"}, "clientVersion": {"type": "string"}, "peerCount": {"type": "integer", "minimum": 0}, "validators": {"anyOf": [{"type": "null"}, {"type": "array", "items": {"$ref": "#/$defs/address"}}]}, "rekeyEpoch": {"$ref": "#/$defs/decimal"}}},
+    "blockchainInfo": {"type": "object", "required": ["snapshot", "blockchain"], "properties": {"snapshot": {"$ref": "#/$defs/snapshot"}, "blockchain": {"$ref": "#/$defs/blockchain"}}}
+  },
+  "oneOf": [{"$ref": "#/$defs/blockchainInfo"}, {"$ref": "#/$defs/nodeList"}, {"$ref": "#/$defs/nodeInfo"}, {"$ref": "#/$defs/edgeList"}, {"$ref": "#/$defs/edgeHistory"}]
+}

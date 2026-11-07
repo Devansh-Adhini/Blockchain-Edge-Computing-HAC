@@ -67,6 +67,14 @@ contract HierarchicalAccessControl {
     mapping(address => mapping(address => KeyOffer)) private keyOffers;
     mapping(address => mapping(address => LabelGenerations)) private labelGenerations;
 
+    // Tombstones preserve audit history and keep legacy entrypoints blocked.
+    mapping(address => bool) public nodeDeleted;
+    mapping(uint256 => bool) public requestCancelled;
+    uint256 public constant MAX_REMOVAL_BRIDGES = 64;
+
+    event NodeRemoved(address indexed who, address indexed initiator, uint64 epoch);
+    event RelationshipRequestCancelled(uint256 indexed id);
+
     /// @notice Emitted when an entity registers or updates its public key
     event KeyRegistered(address indexed who, bytes pubKey, uint256 timestamp);
 
@@ -272,6 +280,7 @@ contract HierarchicalAccessControl {
     /// @notice Register an independent node. Levels remain immutable to keep
     /// every active authorizer-to-resource relationship acyclic.
     function registerNode(bytes calldata pubKey, uint32 level) external {
+        require(!nodeDeleted[msg.sender], "node-deleted");
         require(pubKey.length > 0, "pubKey-empty");
         if (nodeRegistered[msg.sender]) {
             require(nodeLevel[msg.sender] == level, "level-immutable");
@@ -292,6 +301,7 @@ contract HierarchicalAccessControl {
     /// @notice A resource requests a grant; either endpoint can request removal.
     function requestRelationship(address authorizer, address resource, bool adding) external returns (uint256 id) {
         require(nodeRegistered[authorizer] && nodeRegistered[resource], "node-not-registered");
+        require(!nodeDeleted[authorizer] && !nodeDeleted[resource], "node-deleted");
         require(authorizer != resource, "self-edge");
         require(nodeLevel[authorizer] < nodeLevel[resource], "invalid-level");
         if (adding) require(msg.sender == resource, "resource-only");
@@ -315,23 +325,8 @@ contract HierarchicalAccessControl {
         require(pendingRequest[request.authorizer][request.resource] == id, "request-not-current");
         require(relationships[request.authorizer][request.resource] != request.adding, "relationship-state");
 
-        relationships[request.authorizer][request.resource] = request.adding;
-        uint256 resourceBit = uint256(1) << nodeIndex[request.resource];
-        if (request.adding) {
-            childMasks[request.authorizer] |= resourceBit;
-            if (!relationshipSeen[request.authorizer][request.resource]) {
-                relationshipSeen[request.authorizer][request.resource] = true;
-                children[request.authorizer].push(request.resource);
-                parents[request.resource].push(request.authorizer);
-            }
-        } else {
-            childMasks[request.authorizer] &= ~resourceBit;
-            EdgeLabel[] storage history = edges[request.authorizer][request.resource];
-            if (history.length > 0 && !history[history.length - 1].deleted) {
-                history[history.length - 1].deleted = true;
-                emit EdgeDeleted(request.authorizer, request.resource, history[history.length - 1].version, block.timestamp);
-            }
-        }
+        require(!nodeDeleted[request.authorizer] && !nodeDeleted[request.resource], "node-deleted");
+        _setRelationship(request.authorizer, request.resource, request.adding);
         request.resolved = true;
         delete pendingRequest[request.authorizer][request.resource];
         emit RelationshipChanged(id, request.authorizer, request.resource, request.adding);
@@ -347,7 +342,12 @@ contract HierarchicalAccessControl {
         return relationships[authorizer][resource];
     }
 
-    function getChildren(address authorizer) external view returns (address[] memory) {
+    /// @notice Distinguish an unseen pair from a removed relationship with no label yet.
+    function hasRelationshipHistory(address authorizer, address resource) external view returns (bool) {
+        return relationshipSeen[authorizer][resource];
+    }
+
+    function getChildren(address authorizer) public view returns (address[] memory) {
         address[] storage candidates = children[authorizer];
         uint256 count;
         for (uint256 i = 0; i < candidates.length; ++i) if (relationships[authorizer][candidates[i]]) ++count;
@@ -357,7 +357,7 @@ contract HierarchicalAccessControl {
         return active;
     }
 
-    function getParents(address resource) external view returns (address[] memory) {
+    function getParents(address resource) public view returns (address[] memory) {
         address[] storage candidates = parents[resource];
         uint256 count;
         for (uint256 i = 0; i < candidates.length; ++i) if (relationships[candidates[i]][resource]) ++count;
@@ -369,6 +369,7 @@ contract HierarchicalAccessControl {
 
     function publishNodeKey(bytes calldata newPubKey, uint64 epoch) external {
         require(nodeRegistered[msg.sender], "node-not-registered");
+        require(!nodeDeleted[msg.sender], "node-deleted");
         require(epoch == requiredKeyEpoch[msg.sender] && epoch > publishedKeyEpoch[msg.sender], "key-epoch-not-current");
         require(newPubKey.length > 0, "pubKey-empty");
         require(keccak256(pubKeys[msg.sender]) != keccak256(newPubKey), "public-key-unchanged");
@@ -405,7 +406,7 @@ contract HierarchicalAccessControl {
     }
 
     function isSynchronizedEdge(address authorizer, address resource) external view returns (bool) {
-        if (!relationships[authorizer][resource]
+        if (nodeDeleted[authorizer] || nodeDeleted[resource] || !relationships[authorizer][resource]
             || requiredKeyEpoch[authorizer] != publishedKeyEpoch[authorizer]
             || requiredKeyEpoch[resource] != publishedKeyEpoch[resource]) return false;
         EdgeLabel[] storage history = edges[authorizer][resource];
@@ -415,8 +416,101 @@ contract HierarchicalAccessControl {
             && generations.resourceGeneration == keyGeneration[resource];
     }
 
+    /// @notice Stable registration order, including permanently retired identities.
+    function getRegisteredNodes() external view returns (address[] memory) { return registeredNodes; }
+
+    function getPredecessors(address who) external view returns (address[] memory) { return getParents(who); }
+
+    function getSuccessors(address who) external view returns (address[] memory) { return getChildren(who); }
+
+    function getLabelGenerations(address authorizer, address resource) external view returns (LabelGenerations memory) {
+        return labelGenerations[authorizer][resource];
+    }
+
+    function activeNodeCount() public view returns (uint256 count) {
+        for (uint256 i = 0; i < registeredNodes.length; ++i) if (!nodeDeleted[registeredNodes[i]]) ++count;
+    }
+
+    /// @notice Retire a node and preserve reachability between surviving participants.
+    /// @dev Only the target itself may retire. Bypass relationships preserve prior paths;
+    /// independent workers must still rekey and publish their encrypted labels.
+    /// At most 64 NEW bypasses may be created atomically (gas-bounded experiment).
+    function removeNode(address target) external {
+        require(msg.sender == target, "self-removal-only");
+        require(nodeRegistered[target], "node-not-registered");
+        require(!nodeDeleted[target], "node-deleted");
+        address[] memory beforeParents = getParents(target);
+        address[] memory beforeChildren = getChildren(target);
+        uint256 missing;
+        for (uint256 i = 0; i < beforeParents.length; ++i) {
+            for (uint256 j = 0; j < beforeChildren.length; ++j) {
+                if (!relationships[beforeParents[i]][beforeChildren[j]]) ++missing;
+            }
+        }
+        require(missing <= MAX_REMOVAL_BRIDGES, "removal-bridge-limit");
+        uint64 epoch = ++rekeyEpoch;
+        // Invalidate the union of successor subtrees while the old graph is intact.
+        // Epoch checks deduplicate shared descendants across the successor roots.
+        for (uint256 i = 0; i < beforeChildren.length; ++i) _invalidateSubtree(beforeChildren[i], epoch);
+        nodeDeleted[target] = true;
+        for (uint256 i = 0; i < beforeParents.length; ++i) {
+            _setRelationship(beforeParents[i], target, false);
+            emit RelationshipChanged(0, beforeParents[i], target, false);
+        }
+        for (uint256 i = 0; i < beforeChildren.length; ++i) {
+            _setRelationship(target, beforeChildren[i], false);
+            emit RelationshipChanged(0, target, beforeChildren[i], false);
+        }
+        for (uint256 i = 0; i < registeredNodes.length; ++i) {
+            _cancelRequest(target, registeredNodes[i]);
+            _cancelRequest(registeredNodes[i], target);
+        }
+        for (uint256 i = 0; i < beforeParents.length; ++i) {
+            for (uint256 j = 0; j < beforeChildren.length; ++j) {
+                address authorizer = beforeParents[i];
+                address resource = beforeChildren[j];
+                if (!relationships[authorizer][resource]) {
+                    _cancelRequest(authorizer, resource);
+                    _setRelationship(authorizer, resource, true);
+                    emit RelationshipChanged(0, authorizer, resource, true);
+                }
+            }
+        }
+        emit NodeRemoved(target, msg.sender, epoch);
+    }
+
+    function _cancelRequest(address authorizer, address resource) private {
+        uint256 id = pendingRequest[authorizer][resource];
+        if (id == 0) return;
+        requests[id].resolved = true;
+        requestCancelled[id] = true;
+        delete pendingRequest[authorizer][resource];
+        emit RelationshipRequestCancelled(id);
+    }
+
+    function _setRelationship(address authorizer, address resource, bool adding) private {
+        relationships[authorizer][resource] = adding;
+        uint256 resourceBit = uint256(1) << nodeIndex[resource];
+        if (adding) {
+            childMasks[authorizer] |= resourceBit;
+            if (!relationshipSeen[authorizer][resource]) {
+                relationshipSeen[authorizer][resource] = true;
+                children[authorizer].push(resource);
+                parents[resource].push(authorizer);
+            }
+        } else {
+            childMasks[authorizer] &= ~resourceBit;
+            EdgeLabel[] storage history = edges[authorizer][resource];
+            if (history.length > 0 && !history[history.length - 1].deleted) {
+                history[history.length - 1].deleted = true;
+                emit EdgeDeleted(authorizer, resource, history[history.length - 1].version, block.timestamp);
+            }
+        }
+    }
+
     function _requireCurrentKeys(address authorizer, address resource, uint64 authorizerGeneration, uint64 resourceGeneration) private view {
         require(nodeRegistered[authorizer] && nodeRegistered[resource], "node-not-registered");
+        require(!nodeDeleted[authorizer] && !nodeDeleted[resource], "node-deleted");
         require(relationships[authorizer][resource], "relationship-inactive");
         require(requiredKeyEpoch[authorizer] == publishedKeyEpoch[authorizer]
             && requiredKeyEpoch[resource] == publishedKeyEpoch[resource], "keys-not-ready");
@@ -432,6 +526,7 @@ contract HierarchicalAccessControl {
         uint256 tail = 1;
         while (head < tail) {
             address current = queue[head++];
+            if (requiredKeyEpoch[current] == epoch) continue;
             requiredKeyEpoch[current] = epoch;
             emit RekeyRequired(current, epoch);
             uint256 unseen = childMasks[current] & ~visited;

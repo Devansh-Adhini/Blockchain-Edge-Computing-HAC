@@ -1,0 +1,14 @@
+{
+  "action": "add",
+  "nodeId": "node7",
+  "configPath": "/workspace/HAC/.runtime/besu-live/run-20261107-node-lifecycle/network.json",
+  "phases": [
+    "identity-and-configuration-prepared",
+    "peer-rpc-ready",
+    "qbft-validator-confirmed",
+    "hac-registration-mined",
+    "complete"
+  ],
+  "storageReserved": true,
+  "address": "0xA296092fcc5C792B239d6Fc516524B9A7AE90986"
+}

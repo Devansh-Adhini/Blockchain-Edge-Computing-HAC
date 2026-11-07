@@ -87,6 +87,8 @@ const invalidConfigurations = [
   ["missing local cryptography path", (c) => { c.nodes[0].cryptoKeyDir = ""; }, /Missing cryptoKeyDir/],
   ["shared normalized Besu data directory", (c) => { c.nodes[1].dataDir = "data/n2/../n1"; }, /distinct data directories/],
   ["shared normalized crypto key directory", (c) => { c.nodes[1].cryptoKeyDir = "crypto/n2/../n1"; }, /distinct crypto key directories/],
+  ["non-boolean admission flag", (c) => { c.nodes[0].joining = "yes"; }, /Invalid joining flag/],
+  ["non-boolean retirement flag", (c) => { c.nodes[0].retired = 1; }, /Invalid retired flag/],
 ];
 
 for (const [description, change, expected] of invalidConfigurations) {

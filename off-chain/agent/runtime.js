@@ -4,7 +4,7 @@ const { ethers } = require("ethers");
 const { loadNetwork, getNode, assertRelationship } = require("./config/nodes");
 const { keygen } = require("./crypto/keys");
 const { TX, RUN_DIR, readArtifact, deploymentPath, connect } = require("./context");
-const { cryptoRequest, bindKeystore, mined, retryableSyncError, activeEpoch, requireSameEpoch, requireSamePath, protectedFile, synchronizeNode } = require("./synchronization");
+const { cryptoRequest, bindKeystore, mined, retryableSyncError, activeEpoch, requireSameEpoch, requireSamePath, protectedFile, synchronizeNode, requireActiveNode } = require("./synchronization");
 const { listen } = require("./listeners/worker");
 
 // A phase-one offer is a request, never an authorization edge.
@@ -44,12 +44,13 @@ async function currentGraph(ctx) {
   if (await ctx.contract.nodeRegistered(ctx.node.address)) {
     const graph = new Map();
     const labels = new Map();
-    for (const node of ctx.config.nodes) {
-      const from = node.address.toLowerCase();
-      for (const child of await ctx.contract.getChildren(node.address)) {
-        if (!await ctx.contract.isSynchronizedEdge(node.address, child)) continue;
+    const addresses = ctx.contract.getRegisteredNodes ? await ctx.contract.getRegisteredNodes() : ctx.config.nodes.map(node => node.address);
+    for (const address of addresses) {
+      const from = address.toLowerCase();
+      for (const child of await ctx.contract.getChildren(address)) {
+        if (!await ctx.contract.isSynchronizedEdge(address, child)) continue;
         const to = child.toLowerCase();
-        const edge = await ctx.contract.getLatestEdge(node.address, child);
+        const edge = await ctx.contract.getLatestEdge(address, child);
         graph.set(from, [...(graph.get(from) || []), to]);
         labels.set(`${from}:${to}`, { enc_pk_to: edge.enc_pk_to, e_under: edge.e_under });
       }
@@ -120,6 +121,14 @@ const HELP = `Usage: node agent/index.js <command> <node-id> [arguments]
   decrypt node1 node4 input output  Derive node4's current key and decrypt locally
   sync node1                        Reconcile this node once, including rekeying
   listen node1 [--once] [--observe]  Automatic worker; --observe only reads logs
+  delete-node node3                 Voluntarily retire this node; preserve surviving paths
+  node-status node3                 Read node state using an available peer
+  blockchain-info [rpc-node]        Read chain, contract and validator information
+  list-nodes [rpc-node]             Read public node records, including retired nodes
+  list-edges [rpc-node]             Read relationships and latest label status
+  edge-history node1 node2 [offset] [limit]  Read versioned labels, including tombstones
+  schema                           Print node, edge and response schemas
+  serve [rpc-node] [port]           Serve read-only JSON on 127.0.0.1 (default 8080)
 Set HAC_NETWORK_CONFIG to select another JSON configuration.`;
 
 async function run(args) {
@@ -131,10 +140,13 @@ async function run(args) {
   }
   const [command, id, target, ...rest] = args;
   if (!command || ["help", "--help", "-h"].includes(command)) { console.log(HELP); return; }
-  if (!["config", "deploy", "register", "request-edge", "add-edge", "fetch-edge", "derive", "delete-edge", "listen", "sync", "encrypt", "decrypt"].includes(command)) throw new Error("Unknown command; use --help");
+  if (["schema", "blockchain-info", "list-nodes", "list-edges", "node-info", "node-status", "edge-history", "serve"].includes(command)) {
+    return readCommand(command, args.slice(1), filename);
+  }
+  if (!["config", "deploy", "register", "request-edge", "add-edge", "fetch-edge", "derive", "delete-edge", "delete-node", "listen", "sync", "encrypt", "decrypt"].includes(command)) throw new Error("Unknown command; use --help");
   const pairCommands = ["request-edge", "add-edge", "fetch-edge", "delete-edge"];
   if ((command === "config" && args.length !== 1)
-      || (["deploy", "register", "sync"].includes(command) && args.length !== 2)
+      || (["deploy", "register", "sync", "delete-node"].includes(command) && args.length !== 2)
       || (pairCommands.includes(command) && args.length !== 3)
       || (command === "derive" && ![3, 4].includes(args.length))
       || (command === "encrypt" && args.length !== 4)
@@ -150,7 +162,7 @@ async function run(args) {
   if (!id) throw new Error("A node ID is required");
   const needsTarget = ["request-edge", "add-edge", "fetch-edge", "derive", "delete-edge"].includes(command);
   if (needsTarget && !target) throw new Error("A target node ID is required");
-  const signed = ["deploy", "register", "request-edge", "add-edge", "delete-edge", "sync"].includes(command) || (command === "listen" && !args.includes("--observe"));
+  const signed = ["deploy", "register", "request-edge", "add-edge", "delete-edge", "delete-node", "sync"].includes(command) || (command === "listen" && !args.includes("--observe"));
   const ctx = await connect(config, id, signed, command !== "deploy");
   if (command === "deploy") {
     const artifact = readArtifact();
@@ -160,6 +172,8 @@ async function run(args) {
     fs.writeFileSync(deploymentPath(config), JSON.stringify({ chainId: config.chainId, genesisHash: (await ctx.provider.getBlock(0)).hash, address: contract.address }, null, 2));
     console.log(`Contract deployed: ${contract.address}`);
   } else if (command === "register") {
+    if (ctx.node.retired) throw new Error("A retired node cannot register again");
+    await requireActiveNode(ctx);
     bindKeystore(ctx);
     const registered = await ctx.contract.nodeRegistered(ctx.node.address);
     let pubHex;
@@ -174,6 +188,9 @@ async function run(args) {
     if (published !== "0x" && published.toLowerCase() !== `0x${pubHex}`.toLowerCase()) throw new Error("A different public key is already registered; reconcile local state before updating it");
     if (!registered) await mined(ctx, ctx.contract.registerNode(`0x${pubHex}`, ctx.node.level, TX));
     console.log(`${id}: public key registered; local keys preserved`);
+  } else if (command === "delete-node") {
+    if (!await ctx.contract.nodeDeleted(ctx.node.address)) await mined(ctx, ctx.contract.removeNode(ctx.node.address, TX));
+    console.log(`${id}: retired from HAC; validator membership and local processes are managed by scripts/delete-node.sh`);
   } else if (command === "request-edge") {
     const authorizer = getNode(config, target);
     assertRelationship(authorizer, ctx.node);
@@ -250,6 +267,46 @@ async function run(args) {
   } else if (command === "listen") {
     await listen(ctx, args.includes("--once"), !args.includes("--observe"), agentStateDir(ctx));
   }
+}
+
+async function readCommand(command, args, filename) {
+  const queries = require("./queries");
+  const invalid = () => { throw new Error("Invalid read command arguments; use --help"); };
+  if (command === "schema") {
+    if (args.length) invalid();
+    console.log(JSON.stringify(queries.getSchemas(), null, 2));
+    return;
+  }
+  const pair = command === "edge-history";
+  const single = ["node-info", "node-status"].includes(command);
+  if ((pair && (args.length < 2 || args.length > 4)) || (single && args.length !== 1)
+      || (command === "serve" && args.length > 2)
+      || (!pair && !single && command !== "serve" && args.length > 1)) invalid();
+  const config = loadNetwork(filename);
+  const peer = config.nodes.find(node => !node.retired && !node.joining) || config.nodes[0];
+  const rpcNode = !pair && !single && args[0] ? args[0] : peer.id;
+  if (command === "serve") {
+    const port = args[1] === undefined ? 8080 : Number(args[1]);
+    if (!Number.isSafeInteger(port) || port < 1 || port > 65535) invalid();
+    const server = await require("./server").startServer({ config, nodeId: rpcNode, port });
+    console.log(`Public ledger API: http://127.0.0.1:${server.address().port}/api/blockchain`);
+    return server;
+  }
+  const ctx = await connect(config, rpcNode, false);
+  let result;
+  if (command === "blockchain-info") result = await queries.blockchainInfo(ctx);
+  if (command === "list-nodes") result = await queries.listNodes(ctx);
+  if (command === "list-edges") result = await queries.listEdges(ctx);
+  if (single) result = await queries.nodeInfo(ctx, args[0]);
+  if (pair) {
+    const options = {};
+    if (args[2] !== undefined) options.offset = Number(args[2]);
+    if (args[3] !== undefined) options.limit = Number(args[3]);
+    result = await queries.edgeHistory(ctx, args[0], args[1], options);
+  }
+  if (command === "node-status") result = result.node;
+  console.log(JSON.stringify(result, null, 2));
+  return result;
 }
 
 module.exports = { run, connect, currentGraph, findPath, isLabel, OFFER_MARKER, acceptOffer, synchronizeNode, cryptoRequest, activeEpoch, retryableSyncError, protectedFile, bindKeystore };

@@ -1,0 +1,10 @@
+{
+  "action": "delete",
+  "nodeId": "node7",
+  "configPath": "/workspace/HAC/.runtime/besu-live/run-20261107-node-lifecycle/network.json",
+  "phases": [
+    "hac-retirement-confirmed",
+    "qbft-removal-confirmed",
+    "complete"
+  ]
+}

@@ -80,6 +80,8 @@ def start_nodes(config_file, nodes, observe=False):
     started = []
     try:
         for node in nodes:
+            if node.get("retired") or node.get("joining"):
+                raise network.NetworkError(f"{node['id']} is not active; finish its membership operation before starting a worker")
             state = owned_state(config_file, node)
             if state:
                 if state["observe"] != observe or state.get("configDigest") != fingerprint:

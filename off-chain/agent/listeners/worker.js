@@ -15,7 +15,10 @@ async function listen(ctx, once, processRequests, directory) {
   try {
     do {
       try {
-        if (processRequests) await synchronizeNode(ctx);
+        if (processRequests && (await synchronizeNode(ctx))?.retired) {
+          console.log(`${ctx.node.id}: retired; automatic worker stopped`);
+          return;
+        }
         const head = await ctx.provider.getBlockNumber();
         const end = Math.min(head, cursor + 999);
         if (end >= cursor) {
@@ -31,6 +34,10 @@ async function listen(ctx, once, processRequests, directory) {
         }
         if (!once && !stopped && cursor > head) await new Promise(resolve => setTimeout(resolve, 2000));
       } catch (error) {
+        if (processRequests && error.code === "HAC_NODE_RETIRED") {
+          console.log(`${ctx.node.id}: retired; automatic worker stopped`);
+          return;
+        }
         if (once || !retryableSyncError(error)) throw error;
         console.error(`${ctx.node.id}: ledger state changed or RPC unavailable; retrying synchronization`);
         if (!stopped) await new Promise(resolve => setTimeout(resolve, 2000));

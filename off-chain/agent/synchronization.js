@@ -48,7 +48,7 @@ function retryableSyncError(error) {
       "EPIPE", "ENOTFOUND", "ETIMEDOUT"].includes(current.code)) return true;
     if (current.code === "SERVER_ERROR" && ["missing response", "bad response"].includes(current.reason)) return true;
     const reason = [current.reason, current.message].filter(value => typeof value === "string").join(" ");
-    if (/request-resolved|request-not-current|relationship-state|key-epoch-not-current|relationship-inactive|keys-not-ready|key-generation-stale|offer-generation-stale|offer-mismatch/.test(reason)) return true;
+    if (/request-resolved|request-not-current|relationship-state|key-epoch-not-current|relationship-inactive|keys-not-ready|key-generation-stale|offer-generation-stale|offer-mismatch|node-deleted/.test(reason)) return true;
     // ethers wraps estimation and transport failures several levels deep.
     // Retry only recognized causes, never every estimation or contract failure.
     pending.push(current.error, current.serverError);
@@ -58,6 +58,7 @@ function retryableSyncError(error) {
 
 async function activeEpoch(ctx) {
   if (!await ctx.contract.nodeRegistered(ctx.node.address)) throw new Error("Register this node before using its key");
+  await requireActiveNode(ctx);
   bindKeystore(ctx);
   const required = await ctx.contract.requiredKeyEpoch(ctx.node.address);
   const published = await ctx.contract.publishedKeyEpoch(ctx.node.address);
@@ -71,6 +72,7 @@ async function activeEpoch(ctx) {
 }
 
 async function requireSameEpoch(ctx, expected) {
+  await requireActiveNode(ctx);
   const required = await ctx.contract.requiredKeyEpoch(ctx.node.address);
   const published = await ctx.contract.publishedKeyEpoch(ctx.node.address);
   if (!required.eq(expected) || !published.eq(expected)) throw new Error("Key epoch changed during the operation; retry after synchronization");
@@ -102,10 +104,12 @@ async function protectedFile(ctx, command, input, output, extra = {}, validate =
 
 async function synchronizeNode(ctx) {
   if (!await ctx.contract.nodeRegistered(ctx.node.address)) throw new Error("Register this node before starting its worker");
+  if (await deletedNode(ctx)) return { retired: true };
   bindKeystore(ctx);
   // Each participant resolves only the requests it is authorized to handle.
-  for (const candidate of ctx.config.nodes) {
-    for (const [authorizer, resource] of [[ctx.node.address, candidate.address], [candidate.address, ctx.node.address]]) {
+  const candidates = ctx.contract.getRegisteredNodes ? await ctx.contract.getRegisteredNodes() : ctx.config.nodes.map(node => node.address);
+  for (const candidate of candidates) {
+    for (const [authorizer, resource] of [[ctx.node.address, candidate], [candidate, ctx.node.address]]) {
       if (authorizer.toLowerCase() === resource.toLowerCase()) continue;
       const pending = await ctx.contract.pendingRequest(authorizer, resource);
       if (pending.isZero()) continue;
@@ -153,4 +157,16 @@ async function synchronizeNode(ctx) {
   }
 }
 
-module.exports = { cryptoRequest, bindKeystore, mined, retryableSyncError, activeEpoch, requireSameEpoch, requireSamePath, protectedFile, synchronizeNode };
+async function deletedNode(ctx) {
+  return ctx.contract.nodeDeleted ? await ctx.contract.nodeDeleted(ctx.node.address) : false;
+}
+
+async function requireActiveNode(ctx) {
+  if (await deletedNode(ctx)) {
+    const error = new Error("This node has retired from the hierarchy");
+    error.code = "HAC_NODE_RETIRED";
+    throw error;
+  }
+}
+
+module.exports = { cryptoRequest, bindKeystore, mined, retryableSyncError, activeEpoch, requireSameEpoch, requireSamePath, protectedFile, synchronizeNode, deletedNode, requireActiveNode };

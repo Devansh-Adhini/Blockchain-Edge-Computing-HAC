@@ -88,6 +88,9 @@ def load_config(path=None):
                 raise NetworkError("Node addresses must be unique")
             if type(node["level"]) is not int or node["level"] < 0:
                 raise NetworkError(f"Invalid level for {node_id}")
+            for flag in ("joining", "retired"):
+                if flag in node and type(node[flag]) is not bool:
+                    raise NetworkError(f"{flag} must be boolean for {node_id}")
             p2p = node["p2pPort"]
             if type(p2p) is not int or not 1 <= p2p <= 65535:
                 raise NetworkError(f"Invalid p2pPort for {node_id}")
@@ -124,7 +127,7 @@ def load_config(path=None):
 
 
 def select_nodes(config, target):
-    selected = [n for n in config["nodes"] if target == "all" or n["id"] == target]
+    selected = [n for n in config["nodes"] if (target == "all" and not n.get("joining") and not n.get("retired")) or n["id"] == target]
     if not selected:
         raise NetworkError(f"Unknown node: {target}")
     return selected
@@ -141,12 +144,12 @@ def rpc(node, method, params=None, timeout=2):
     return result["result"]
 
 
-def health(node, chain_id):
+def health(node, chain_id, require_validator=True):
     actual = int(rpc(node, "eth_chainId"), 16)
     if actual != chain_id:
         raise NetworkError(f"{node['id']} serves chain {actual}, expected {chain_id}")
     validators = rpc(node, "qbft_getValidatorsByBlockNumber", ["latest"])
-    if node["address"].lower() not in {v.lower() for v in validators}:
+    if require_validator and node["address"].lower() not in {v.lower() for v in validators}:
         raise NetworkError(f"{node['id']} is not a validator in the current ledger")
     return {"chainId": actual, "peers": int(rpc(node, "net_peerCount"), 16),
             "block": int(rpc(node, "eth_blockNumber"), 16), "validators": validators}
@@ -161,7 +164,7 @@ def command(config, node, binary):
             "--rpc-http-enabled=true", "--rpc-http-host=127.0.0.1",
             f"--rpc-http-port={endpoint(node['rpcUrl'], 'http')}",
             "--rpc-http-api=ETH,NET,WEB3,QBFT", "--host-allowlist=localhost,127.0.0.1"]
-    peers = [n["_enode"] for n in config["nodes"] if n["id"] != node["id"]]
+    peers = [n["_enode"] for n in config["nodes"] if n["id"] != node["id"] and not n.get("retired")]
     if peers:
         args.append("--bootnodes=" + ",".join(peers))
     if node.get("wsUrl"):
@@ -253,13 +256,17 @@ def port_free(port):
             raise NetworkError(f"Local port {port} is already occupied") from exc
 
 
-def start_nodes(config, nodes, timeout):
+def start_nodes(config, nodes, timeout, require_validator=True):
     binary = shutil.which(os.environ.get("BESU_BIN", "besu"))
     if not binary:
         raise NetworkError("Besu executable not found; set BESU_BIN to its path")
     started = []
     try:
         for node in nodes:
+            if node.get("retired"):
+                raise NetworkError(f"{node['id']} is retired; its retained files cannot be restarted as an active node")
+            if node.get("joining") and require_validator:
+                raise NetworkError(f"{node['id']} is joining; resume add-node before normal startup")
             if owned_state(node):
                 print(f"{node['id']}: already managed")
                 continue
@@ -301,7 +308,8 @@ def start_nodes(config, nodes, timeout):
                 if owned_state(node) is None:
                     raise NetworkError(f"{node['id']} exited; inspect its runtime log")
                 try:
-                    heights[node["id"]] = health(node, config["chainId"])["block"]
+                    status = health(node, config["chainId"]) if require_validator else health(node, config["chainId"], False)
+                    heights[node["id"]] = status["block"]
                     pending.remove(node)
                 except (OSError, ValueError, NetworkError) as exc:
                     last_errors[node["id"]] = str(exc)
@@ -310,7 +318,8 @@ def start_nodes(config, nodes, timeout):
         if pending:
             raise NetworkError("Readiness timeout: " + "; ".join(f"{n['id']}: {last_errors.get(n['id'], 'unresponsive')}" for n in pending))
         # A complete-network start additionally requires fresh consensus progress.
-        if len(nodes) == len(config["nodes"]):
+        active_count = sum(not n.get("joining") and not n.get("retired") for n in config["nodes"])
+        if require_validator and len(nodes) == active_count:
             baseline = max(heights.values())
             while time.monotonic() < deadline:
                 current = [health(n, config["chainId"])["block"] for n in nodes]

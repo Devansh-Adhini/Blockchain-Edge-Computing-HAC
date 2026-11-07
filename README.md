@@ -1,5 +1,9 @@
 # Hierarchical access control with Besu and independent edge nodes
 
+For node admission, voluntary retirement that preserves existing access paths,
+one-command startup, and public node/edge queries, see the
+[node lifecycle guide](docs/NODE_LIFECYCLE.md).
+
 Start a fresh network using the [native Besu setup](scripts/besu-live/README.md).
 The published repository contains source, tests and public validation evidence.
 Each installation generates its own validator identities and local encryption
