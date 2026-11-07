@@ -1,0 +1,36 @@
+off-chain/node_modules/
+off-chain/.env
+**/__pycache__/
+*.pyc
+.runtime/
+/network.json
+.venv/
+Blockchain/node*/data/key
+Blockchain/node*/crypto/
+Blockchain/node*/private/
+
+# Dependencies and compiler output
+**/node_modules/
+off-chain/artifacts/
+off-chain/cache/
+coverage/
+
+# Local Besu ledgers, generated identities, and secret material
+Blockchain/node*/data/
+Blockchain/networkFiles/
+**/keys/
+**/key
+**/generated_priv.txt
+**/.epochs/
+**/.bindings/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+*.enc
+*.tar
+*.zip
+.DS_Store
+Thumbs.db

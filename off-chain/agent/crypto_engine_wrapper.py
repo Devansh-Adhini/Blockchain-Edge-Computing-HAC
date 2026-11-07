@@ -1,96 +1,155 @@
 #!/usr/bin/env python3
-import sys
+"""JSON-over-stdin bridge to the existing local P-256 / AES-GCM engine.
+
+Only a command name belongs in argv. Private material travels through pipes and
+is returned only to the calling process, never printed as diagnostic output.
+"""
 import json
 import os
+import sys
+import tempfile
 from pathlib import Path
 
-# Add the crypto-engine directory to the import path
-CURRENT_DIR = Path(__file__).resolve().parent
-ENGINE_DIR = CURRENT_DIR.parent / "crypto-engine"
+ENGINE_DIR = Path(__file__).resolve().parent.parent / "crypto-engine"
 sys.path.insert(0, str(ENGINE_DIR))
 
-# Import your crypto-engine modules
-from key_manager import generate_ecc_keypair, load_public_key, load_private_key
-from aes_gcm import aes_encrypt, aes_decrypt
-from ecc_elgamal import ecc_encrypt, ecc_decrypt
-from edge_ops import create_edge_payload, recover_edge_keys
+from aes_gcm import aes_gcm_encrypt, aes_gcm_decrypt
+from ecc_elgamal import ecc_encrypt, ecc_decrypt, load_private_from_scalar_hex
+from edge_ops import make_edge_add_payload, decode_edge_add_payload_for_target
+from key_manager import epoch_keystore_dir, load_node_keys, load_or_create_node_keys
 
-def print_usage():
-    print("""
-Usage:
-  python3 crypto_engine_wrapper.py <command> [args...]
 
-Commands:
-  genkeys <role>                      Generate ECC keypair for given role
-  catpub <path_to_pubkey>             Output public key as hex string (no 0x)
-  makepayload <from_priv> <to_pub>    Create encrypted edge payload
-  decodepayload <to_priv> <payload_json>  Decrypt edge payload JSON and recover keys
-""")
+def from_hex(value):
+    if not isinstance(value, str):
+        raise ValueError("Expected hexadecimal text")
+    return bytes.fromhex(value[2:] if value.startswith("0x") else value)
 
-# Utility: convert bytes → hex (no 0x prefix)
-def to_hex(b: bytes) -> str:
-    return b.hex()
 
-# Utility: convert hex → bytes (handles 0x prefix if present)
-def from_hex(h: str) -> bytes:
-    h = h.strip()
-    return bytes.fromhex(h[2:] if h.startswith("0x") else h)
+def pack_ecc(package):
+    return (package["ephemeral_pub"] + package["nonce"] + package["ciphertext"]).hex()
+
+
+def unpack_ecc(value):
+    raw = from_hex(value)
+    if len(raw) != 125:
+        raise ValueError("Invalid encrypted key offer length")
+    return {"ephemeral_pub": raw[:65], "nonce": raw[65:77], "ciphertext": raw[77:]}
+
+
+def own_keys(request):
+    directory = epoch_keystore_dir(request["entityId"], request.get("keystoreDir"), request.get("keyEpoch", 0))
+    return load_node_keys(request["entityId"], directory)
+
+
+def derive_key(request):
+    edges = request.get("edges")
+    if not isinstance(edges, list) or not edges:
+        raise ValueError("A nonempty authorized path is required")
+    key = from_hex(own_keys(request)["ek_hex"])
+    for edge in edges:
+        if not isinstance(edge, dict):
+            raise ValueError("Invalid path edge")
+        label = from_hex(edge["e_under"])
+        if len(label) != 60:
+            raise ValueError("Invalid encrypted key label length")
+        key = aes_gcm_decrypt(key, label[:12], label[12:])
+        if len(key) != 32:
+            raise ValueError("Invalid derived encryption key")
+    return key
+
+
+def write_file_exclusive(output_path, data):
+    """Publish a complete private file atomically, without replacing anything."""
+    output = Path(output_path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix=".hac-output-", dir=output.parent, delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        # Linking within one directory is atomic and fails if output exists.
+        # Do not fall back to rename/replace: those can overwrite user files.
+        os.link(temporary, output)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return {"outputPath": str(output)}
+
+
+def dispatch(command, request):
+    if not isinstance(request, dict):
+        raise ValueError("Expected a JSON object")
+    if command == "keygen":
+        if request.get("keyEpoch", 0) != 0 or type(request.get("keyEpoch", 0)) is not int:
+            raise ValueError("Use prepare_epoch to stage a new key epoch")
+        data = load_or_create_node_keys(request["entityId"], request.get("keystoreDir"), request.get("skiHex"))
+        return {"privHex": data["priv_scalar_hex"], "pubHex": data["pub_hex"], "ekHex": data["ek_hex"]}
+    if command == "prepare_epoch":
+        epoch = request["keyEpoch"]
+        directory = epoch_keystore_dir(request["entityId"], request.get("keystoreDir"), epoch)
+        if epoch == 0:
+            raise ValueError("Initial keys use keygen; staged epochs must be positive")
+        data = load_or_create_node_keys(request["entityId"], directory)
+        return {"pubHex": data["pub_hex"]}
+    if command == "public_key":
+        return {"pubHex": own_keys(request)["pub_hex"]}
+    if command == "make_payload":
+        # Historical low-level API. New nodes use offer/label instead, to keep
+        # the authorizer's key out of ciphertext decryptable by the resource.
+        return make_edge_add_payload(request["fromId"], from_hex(request["toPubHex"]),
+                                     from_hex(request["ekFromHex"]), from_hex(request["ekToHex"]))
+    if command == "decode_payload":
+        private = load_private_from_scalar_hex(request["recipientPrivHex"])
+        parent, child = decode_edge_add_payload_for_target(private, request["payload"])
+        return {"ekFromHex": parent.hex(), "ekToHex": child.hex()}
+    if command == "offer":
+        data = own_keys(request)
+        package = ecc_encrypt(from_hex(request["recipientPubHex"]), from_hex(data["ek_hex"]))
+        offer = pack_ecc(package)
+        return {"offerHex": offer, "enc_pk_to": offer}
+    if command == "label":
+        data = own_keys(request)
+        private = load_private_from_scalar_hex(data["priv_scalar_hex"])
+        offer_hex = request["offerHex"]
+        resource_key = ecc_decrypt(private, unpack_ecc(offer_hex))
+        if len(resource_key) != 32:
+            raise ValueError("Invalid offered encryption key")
+        nonce, ciphertext = aes_gcm_encrypt(from_hex(data["ek_hex"]), resource_key)
+        # Retain the offer to the authorizer, rather than wrapping the
+        # authorizer EK to a lower-authority node as the historical demo did.
+        return {"enc_pk_to": from_hex(offer_hex).hex(), "e_under": (nonce + ciphertext).hex()}
+    if command == "derive":
+        return {"ekHex": derive_key(request).hex()}
+    if command == "encrypt_file":
+        key = from_hex(own_keys(request)["ek_hex"])
+        plaintext = Path(request["inputPath"]).read_bytes()
+        nonce, ciphertext = aes_gcm_encrypt(key, plaintext)
+        return write_file_exclusive(request["outputPath"], nonce + ciphertext)
+    if command == "decrypt_file":
+        key = derive_key(request) if "edges" in request else from_hex(own_keys(request)["ek_hex"])
+        encrypted = Path(request["inputPath"]).read_bytes()
+        if len(encrypted) < 28:
+            raise ValueError("Invalid encrypted file length")
+        plaintext = aes_gcm_decrypt(key, encrypted[:12], encrypted[12:])
+        # Authentication completes before a plaintext output is even staged.
+        return write_file_exclusive(request["outputPath"], plaintext)
+    raise ValueError("Unknown crypto command")
+
 
 def main():
-    if len(sys.argv) < 2:
-        print_usage()
-        sys.exit(1)
+    try:
+        if len(sys.argv) != 2:
+            raise ValueError("Expected one command name")
+        request = json.load(sys.stdin)
+        result = dispatch(sys.argv[1], request)
+        sys.stdout.write(json.dumps(result))
+        return 0
+    except Exception:
+        # Exception details may contain secret input or file contents.
+        sys.stderr.write("Crypto operation failed: invalid request, key material, or ciphertext.\n")
+        return 1
 
-    cmd = sys.argv[1].lower()
-
-    # 1️⃣ Generate ECC keypair
-    if cmd == "genkeys":
-        if len(sys.argv) < 3:
-            print("Usage: genkeys <role>")
-            sys.exit(1)
-        role = sys.argv[2]
-        priv_path = ENGINE_DIR / f"keys/{role}_priv.pem"
-        pub_path = ENGINE_DIR / f"keys/{role}_pub.pem"
-        os.makedirs(priv_path.parent, exist_ok=True)
-        generate_ecc_keypair(priv_path, pub_path)
-        print(f"✅ Keys generated for {role}")
-        print(f"Private: {priv_path}")
-        print(f"Public:  {pub_path}")
-
-    # 2️⃣ Output public key as hex string (no 0x)
-    elif cmd == "catpub":
-        if len(sys.argv) < 3:
-            print("Usage: catpub <path_to_pubkey>")
-            sys.exit(1)
-        pubkey_path = Path(sys.argv[2])
-        pubkey = load_public_key(pubkey_path)
-        pub_bytes = pubkey.public_bytes(encoding='X962', format='UncompressedPoint')
-        print(to_hex(pub_bytes))  # no 0x prefix
-
-    # 3️⃣ Create encrypted edge payload (Director → Professor, etc.)
-    elif cmd == "makepayload":
-        if len(sys.argv) < 4:
-            print("Usage: makepayload <from_priv> <to_pub>")
-            sys.exit(1)
-        from_priv_path = Path(sys.argv[2])
-        to_pub_path = Path(sys.argv[3])
-        payload = create_edge_payload(from_priv_path, to_pub_path)
-        print(json.dumps(payload, indent=2))
-
-    # 4️⃣ Decode payload (Professor or Student receives it)
-    elif cmd == "decodepayload":
-        if len(sys.argv) < 4:
-            print("Usage: decodepayload <to_priv> <payload_json>")
-            sys.exit(1)
-        to_priv_path = Path(sys.argv[2])
-        payload_json_path = Path(sys.argv[3])
-        payload = json.loads(open(payload_json_path).read())
-        recovered = recover_edge_keys(to_priv_path, payload)
-        print(json.dumps(recovered, indent=2))
-
-    else:
-        print_usage()
-        sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

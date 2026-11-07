@@ -1,0 +1,33 @@
+name: Test framework
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: off-chain/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r off-chain/requirements.txt
+      - run: npm ci
+        working-directory: off-chain
+      - run: npm run compile
+        working-directory: off-chain
+      - run: npm test
+        working-directory: off-chain
+      - run: python -B off-chain/test/crypto_bridge_test.py
+      - run: node --test scripts/prepare_besu_live.test.js
+      - run: python -B -m unittest discover -s scripts -p 'test_*manager.py' -v
+      - run: bash -n scripts/network.sh scripts/node.sh scripts/agents.sh

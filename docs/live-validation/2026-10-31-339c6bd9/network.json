@@ -1,0 +1,56 @@
+{
+  "configPath": "/workspace/HAC/.runtime/besu-live/run-20261031-339c6bd9/network.json",
+  "chainId": 1337,
+  "validatorCount": 6,
+  "gasLimit": 30000000,
+  "nodes": [
+    {
+      "id": "N1",
+      "address": "0x64812E459401A5A368D113e53aD948E32031E844",
+      "level": 0,
+      "rpcUrl": "http://127.0.0.1:18545",
+      "wsUrl": "ws://127.0.0.1:19545",
+      "p2pPort": 31303
+    },
+    {
+      "id": "N2",
+      "address": "0x6aCCb610b16Ca44Ac9feAdeCC389059570006b9F",
+      "level": 1,
+      "rpcUrl": "http://127.0.0.1:18546",
+      "wsUrl": "ws://127.0.0.1:19546",
+      "p2pPort": 31304
+    },
+    {
+      "id": "N3",
+      "address": "0x89E1344374a38E97Ae085Ca1C19bD8758455a2B5",
+      "level": 1,
+      "rpcUrl": "http://127.0.0.1:18547",
+      "wsUrl": "ws://127.0.0.1:19547",
+      "p2pPort": 31305
+    },
+    {
+      "id": "N4",
+      "address": "0x966576339616983847D49599f0a23cb0487620F5",
+      "level": 2,
+      "rpcUrl": "http://127.0.0.1:18548",
+      "wsUrl": "ws://127.0.0.1:19548",
+      "p2pPort": 31306
+    },
+    {
+      "id": "N5",
+      "address": "0xA357633d2d51FaeB981cbd00DEBfcb5F2adb9329",
+      "level": 2,
+      "rpcUrl": "http://127.0.0.1:18549",
+      "wsUrl": "ws://127.0.0.1:19549",
+      "p2pPort": 31307
+    },
+    {
+      "id": "N6",
+      "address": "0xef32E08D81b0A27471b566C2F2171b8E841407E2",
+      "level": 3,
+      "rpcUrl": "http://127.0.0.1:18550",
+      "wsUrl": "ws://127.0.0.1:19550",
+      "p2pPort": 31308
+    }
+  ]
+}

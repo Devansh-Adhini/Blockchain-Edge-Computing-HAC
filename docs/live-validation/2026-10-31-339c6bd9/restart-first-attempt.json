@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-10-31T06:27:55.947Z",
+  "status": "failed",
+  "mode": "native-besu-worker-and-validator-recovery",
+  "configPath": "/workspace/HAC/.runtime/besu-live/run-20261031-339c6bd9/network.json",
+  "chainId": 1337,
+  "steps": [
+    {
+      "name": "six actual Besu endpoints share a QBFT ledger",
+      "passed": true,
+      "nodes": [
+        {
+          "id": "N1",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 251,
+          "peers": 5
+        },
+        {
+          "id": "N2",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 251,
+          "peers": 5
+        },
+        {
+          "id": "N3",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 251,
+          "peers": 5
+        },
+        {
+          "id": "N4",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 251,
+          "peers": 5
+        },
+        {
+          "id": "N5",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 251,
+          "peers": 5
+        },
+        {
+          "id": "N6",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 251,
+          "peers": 5
+        }
+      ],
+      "commonHeight": 251,
+      "commonHash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2",
+      "nodeHashes": [
+        {
+          "id": "N1",
+          "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+        },
+        {
+          "id": "N2",
+          "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+        },
+        {
+          "id": "N3",
+          "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+        },
+        {
+          "id": "N4",
+          "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+        },
+        {
+          "id": "N5",
+          "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+        },
+        {
+          "id": "N6",
+          "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+        }
+      ],
+      "validators": [
+        "0x64812e459401a5a368d113e53ad948e32031e844",
+        "0x6accb610b16ca44ac9feadecc389059570006b9f",
+        "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+        "0x966576339616983847d49599f0a23cb0487620f5",
+        "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+        "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+      ]
+    },
+    {
+      "name": "N5 worker stopped while its validator remains available",
+      "passed": true,
+      "workerBefore": {
+        "pid": 2143,
+        "startTicks": "249370"
+      },
+      "epoch": {
+        "id": "N5",
+        "required": "0",
+        "published": "0",
+        "generation": "1"
+      }
+    },
+    {
+      "name": "unpublished required epoch prevents encryption without creating output",
+      "passed": true,
+      "before": {
+        "id": "N5",
+        "required": "0",
+        "published": "0",
+        "generation": "1"
+      },
+      "pending": {
+        "id": "N5",
+        "required": "7",
+        "published": "0",
+        "generation": "1"
+      }
+    },
+    {
+      "name": "restarted N5 worker reconciles the missed request and rekeys independently",
+      "passed": true,
+      "before": {
+        "id": "N5",
+        "required": "0",
+        "published": "0",
+        "generation": "1"
+      },
+      "after": {
+        "id": "N5",
+        "required": "7",
+        "published": "7",
+        "generation": "2"
+      },
+      "workerBefore": {
+        "pid": 2143,
+        "startTicks": "249370"
+      },
+      "workerAfter": {
+        "pid": 3636,
+        "startTicks": "285694"
+      }
+    },
+    {
+      "name": "five remaining validators continue QBFT while N4 worker survives RPC loss",
+      "passed": true,
+      "worker": {
+        "pid": 2142,
+        "startTicks": "249370"
+      },
+      "checkpointBefore": 273,
+      "baselineAfterStop": 272,
+      "headWhileStopped": 275,
+      "blocksAdvanced": 3,
+      "retryMessages": [
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization"
+      ]
+    }
+  ],
+  "managerCalls": [
+    {
+      "script": "agents.sh",
+      "action": "stop",
+      "id": "N5",
+      "recovery": false,
+      "startedAt": "2026-10-31T06:27:56.114Z",
+      "stdout": "N5: worker stopped\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T06:27:57.657Z"
+    },
+    {
+      "script": "agents.sh",
+      "action": "start",
+      "id": "N5",
+      "recovery": false,
+      "startedAt": "2026-10-31T06:28:13.973Z",
+      "stdout": "N5: launched automatic worker PID 3636\nWorker processes are alive; ledger and synchronization readiness have not been asserted\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T06:28:14.618Z"
+    },
+    {
+      "script": "network.sh",
+      "action": "stop",
+      "id": "N4",
+      "recovery": false,
+      "startedAt": "2026-10-31T06:28:37.944Z",
+      "stdout": "N4: stopped\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T06:28:38.686Z"
+    },
+    {
+      "script": "network.sh",
+      "action": "start",
+      "id": "N4",
+      "recovery": false,
+      "startedAt": "2026-10-31T06:28:47.728Z",
+      "stdout": "",
+      "stderr": "Network error: Local port 31306 is already occupied\n",
+      "exitCode": 1,
+      "timedOut": false,
+      "completedAt": "2026-10-31T06:28:47.881Z"
+    },
+    {
+      "script": "network.sh",
+      "action": "start",
+      "id": "N4",
+      "recovery": true,
+      "startedAt": "2026-10-31T06:28:47.881Z",
+      "stdout": "",
+      "stderr": "Network error: Local port 31306 is already occupied\n",
+      "exitCode": 1,
+      "timedOut": false,
+      "completedAt": "2026-10-31T06:28:48.034Z"
+    }
+  ],
+  "boundaries": {
+    "chain": "Six actual Besu endpoints",
+    "synchronization": "Existing independent workers only",
+    "data": "No database, keystore, or epoch deletion"
+  },
+  "contractAddress": "0x0908cda7616270686CF974eE0640B418ed174041",
+  "initialNetwork": {
+    "nodes": [
+      {
+        "id": "N1",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 251,
+        "peers": 5
+      },
+      {
+        "id": "N2",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 251,
+        "peers": 5
+      },
+      {
+        "id": "N3",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 251,
+        "peers": 5
+      },
+      {
+        "id": "N4",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 251,
+        "peers": 5
+      },
+      {
+        "id": "N5",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 251,
+        "peers": 5
+      },
+      {
+        "id": "N6",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 251,
+        "peers": 5
+      }
+    ],
+    "commonHeight": 251,
+    "commonHash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2",
+    "nodeHashes": [
+      {
+        "id": "N1",
+        "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+      },
+      {
+        "id": "N2",
+        "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+      },
+      {
+        "id": "N3",
+        "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+      },
+      {
+        "id": "N4",
+        "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+      },
+      {
+        "id": "N5",
+        "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+      },
+      {
+        "id": "N6",
+        "hash": "0x3712871c9378b7fb63343d5ceaf08531fcb53b914e17140dd6008dd2b8ff13a2"
+      }
+    ],
+    "validators": [
+      "0x64812e459401a5a368d113e53ad948e32031e844",
+      "0x6accb610b16ca44ac9feadecc389059570006b9f",
+      "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+      "0x966576339616983847d49599f0a23cb0487620f5",
+      "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+      "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+    ]
+  },
+  "offlineEpoch": {
+    "id": "N5",
+    "required": "7",
+    "published": "0",
+    "generation": "1"
+  },
+  "recoveredEpoch": {
+    "id": "N5",
+    "required": "7",
+    "published": "7",
+    "generation": "2"
+  },
+  "beforeValidatorStop": {
+    "nodes": [
+      {
+        "id": "N1",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 272,
+        "peers": 5
+      },
+      {
+        "id": "N2",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 272,
+        "peers": 5
+      },
+      {
+        "id": "N3",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 272,
+        "peers": 5
+      },
+      {
+        "id": "N4",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 272,
+        "peers": 5
+      },
+      {
+        "id": "N5",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 272,
+        "peers": 5
+      },
+      {
+        "id": "N6",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 272,
+        "peers": 5
+      }
+    ],
+    "commonHeight": 272,
+    "commonHash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b",
+    "nodeHashes": [
+      {
+        "id": "N1",
+        "hash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b"
+      },
+      {
+        "id": "N2",
+        "hash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b"
+      },
+      {
+        "id": "N3",
+        "hash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b"
+      },
+      {
+        "id": "N4",
+        "hash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b"
+      },
+      {
+        "id": "N5",
+        "hash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b"
+      },
+      {
+        "id": "N6",
+        "hash": "0xd6721b8cec04c8e3c8319493e9bf09db70e5e081f9e0e241790d2442f1de234b"
+      }
+    ],
+    "validators": [
+      "0x64812e459401a5a368d113e53ad948e32031e844",
+      "0x6accb610b16ca44ac9feadecc389059570006b9f",
+      "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+      "0x966576339616983847d49599f0a23cb0487620f5",
+      "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+      "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+    ]
+  },
+  "failure": {
+    "stage": "restart native N4 validator and verify unchanged worker reconnects",
+    "reason": "network.sh start N4 failed; inspect the sanitized manager evidence"
+  },
+  "restorationFailures": [
+    "network.sh start N4 failed; inspect native logs"
+  ],
+  "completedAt": "2026-10-31T06:28:48.034Z"
+}

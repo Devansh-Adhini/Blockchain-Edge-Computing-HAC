@@ -1,0 +1,14 @@
+{
+  "contractAddress": "0x0908cda7616270686CF974eE0640B418ed174041",
+  "transactionHash": "0x8cb531b17761ea291d3e93ffcc83ca670503011e4081148b12ba72365c87dc48",
+  "status": 1,
+  "from": "0x64812E459401A5A368D113e53aD948E32031E844",
+  "blockNumber": 36,
+  "blockHash": "0x2978af861e0bcd4eb1f454486d9489033175255a26ec925518cd259830aecc17",
+  "gasUsed": "3581935",
+  "blockTimestamp": 1793427645,
+  "codeBytes": 16335,
+  "deployedCodeSha256": "2027c2907e31c717ea10b2e684b16de720df3a5d4c8e5c0a27f0b12a4c6bd4e3",
+  "bytecodeMatchesCompiledArtifact": true,
+  "genesisHash": "0xc9975c4f4d4480064037da24af69cdfa6cb1583ba186dc0022619be874d8e0c2"
+}

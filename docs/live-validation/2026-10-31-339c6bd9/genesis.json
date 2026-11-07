@@ -1,0 +1,38 @@
+{
+  "config": {
+    "chainId": 1337,
+    "berlinBlock": 0,
+    "qbft": {
+      "blockperiodseconds": 2,
+      "epochlength": 30000,
+      "requesttimeoutseconds": 4
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x58ee40ba",
+  "gasLimit": "0x1c9c380",
+  "difficulty": "0x1",
+  "mixHash": "0x63746963616c2062797a616e74696e65206661756c7420746f6c6572616e6365",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "alloc": {
+    "64812e459401a5a368d113e53ad948e32031e844": {
+      "balance": "0xd3c21bcecceda1000000"
+    },
+    "6accb610b16ca44ac9feadecc389059570006b9f": {
+      "balance": "0xd3c21bcecceda1000000"
+    },
+    "89e1344374a38e97ae085ca1c19bd8758455a2b5": {
+      "balance": "0xd3c21bcecceda1000000"
+    },
+    "966576339616983847d49599f0a23cb0487620f5": {
+      "balance": "0xd3c21bcecceda1000000"
+    },
+    "a357633d2d51faeb981cbd00debfcb5f2adb9329": {
+      "balance": "0xd3c21bcecceda1000000"
+    },
+    "ef32e08d81b0a27471b566c2f2171b8e841407e2": {
+      "balance": "0xd3c21bcecceda1000000"
+    }
+  },
+  "extraData": "0xf8a4a00000000000000000000000000000000000000000000000000000000000000000f87e9489e1344374a38e97ae085ca1c19bd8758455a2b59464812e459401a5a368d113e53ad948e32031e84494ef32e08d81b0a27471b566c2f2171b8e841407e2946accb610b16ca44ac9feadecc389059570006b9f94a357633d2d51faeb981cbd00debfcb5f2adb932994966576339616983847d49599f0a23cb0487620f5c080c0"
+}

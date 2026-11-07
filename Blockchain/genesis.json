@@ -16,27 +16,27 @@
   "coinbase" : "0x0000000000000000000000000000000000000000",
   "alloc" : {
     "0x1111111111111111111111111111111111111111" : {
-      "comment" : "Director",
+      "comment" : "node1",
       "balance" : "0x8AC7230489E80000"
     },
     "0x2222222222222222222222222222222222222222" : {
-      "comment" : "Professor 1",
+      "comment" : "node2",
       "balance" : "0x8AC7230489E80000"
     },
     "0x3333333333333333333333333333333333333333" : {
-      "comment" : "Professor 2",
+      "comment" : "node3",
       "balance" : "0x8AC7230489E80000"
     },
     "0x4444444444444444444444444444444444444444" : {
-      "comment" : "Student 1 (under Professor 1)",
+      "comment" : "node4",
       "balance" : "0x8AC7230489E80000"
     },
     "0x5555555555555555555555555555555555555555" : {
-      "comment" : "Student 2 (under Professor 2)",
+      "comment" : "node5",
       "balance" : "0x8AC7230489E80000"
     },
     "0x6666666666666666666666666666666666666666" : {
-      "comment" : "Student 3 (common to both professors)",
+      "comment" : "node6",
       "balance" : "0x8AC7230489E80000"
     }
   },

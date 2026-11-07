@@ -1,0 +1,13 @@
+{
+  "chainId": 1337,
+  "genesis": "Blockchain/genesis.json",
+  "contractAddress": "0x5d678c356221B87105cB87150C8112bF59bB771b",
+  "nodes": [
+    {"id": "node1", "address": "0x4BdbbFD674ee2ed57db4D058Ed5cA04B858EF461", "rpcUrl": "http://127.0.0.1:8545", "wsUrl": "ws://127.0.0.1:9545", "p2pPort": 30303, "dataDir": "Blockchain/node1/data", "keyFile": "Blockchain/node1/data/key", "cryptoKeyDir": "Blockchain/node1/crypto", "level": 0},
+    {"id": "node2", "address": "0x8E6410E5c1c433D9C545025d7bD21F780605C81f", "rpcUrl": "http://127.0.0.1:8546", "wsUrl": "ws://127.0.0.1:9546", "p2pPort": 30305, "dataDir": "Blockchain/node2/data", "keyFile": "Blockchain/node2/data/key", "cryptoKeyDir": "Blockchain/node2/crypto", "level": 1},
+    {"id": "node3", "address": "0x08F20e403B2813A326221781D4420242a5DB452b", "rpcUrl": "http://127.0.0.1:8547", "wsUrl": "ws://127.0.0.1:9547", "p2pPort": 30306, "dataDir": "Blockchain/node3/data", "keyFile": "Blockchain/node3/data/key", "cryptoKeyDir": "Blockchain/node3/crypto", "level": 1},
+    {"id": "node4", "address": "0x6681D6eB6128F6Ef8E0792Ca53271F7a5c84873B", "rpcUrl": "http://127.0.0.1:8548", "wsUrl": "ws://127.0.0.1:9548", "p2pPort": 30307, "dataDir": "Blockchain/node4/data", "keyFile": "Blockchain/node4/data/key", "cryptoKeyDir": "Blockchain/node4/crypto", "level": 2},
+    {"id": "node5", "address": "0x733123064C38bfB70F939f4763e359E0d512b9bA", "rpcUrl": "http://127.0.0.1:8549", "wsUrl": "ws://127.0.0.1:9549", "p2pPort": 30308, "dataDir": "Blockchain/node5/data", "keyFile": "Blockchain/node5/data/key", "cryptoKeyDir": "Blockchain/node5/crypto", "level": 2},
+    {"id": "node6", "address": "0xCf9d739f438C36bD6E769595cDF4794dc84996C3", "rpcUrl": "http://127.0.0.1:8550", "wsUrl": "ws://127.0.0.1:9550", "p2pPort": 30309, "dataDir": "Blockchain/node6/data", "keyFile": "Blockchain/node6/data/key", "cryptoKeyDir": "Blockchain/node6/crypto", "level": 2}
+  ]
+}

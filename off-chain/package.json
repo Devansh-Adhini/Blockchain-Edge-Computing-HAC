@@ -1,10 +1,12 @@
 {
   "name": "besu-hac",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Generalized hierarchical key access control with Hyperledger Besu and independent node agents",
+  "main": "agent/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "compile": "hardhat compile --network hardhat",
+    "test": "hardhat test --network hardhat && node --test test/*.node.test.js",
+    "agent": "node agent/index.js"
   },
   "keywords": [],
   "author": "",

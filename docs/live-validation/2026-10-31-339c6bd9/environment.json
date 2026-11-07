@@ -1,0 +1,12 @@
+{
+  "observedAt": "2026-10-31T06:18:00.765Z",
+  "platform": "linux",
+  "arch": "x64",
+  "besu": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+  "java": "openjdk version \"21.0.8\" 2025-07-15\nOpenJDK Runtime Environment (build 21.0.8+9-Ubuntu-0ubuntu124.04.1)\nOpenJDK 64-Bit Server VM (build 21.0.8+9-Ubuntu-0ubuntu124.04.1, mixed mode, sharing)",
+  "node": "v18.19.1",
+  "python": "Python 3.12.3",
+  "cryptography": "50.0.2",
+  "contractSourceSha256": "320d4c3b459ca753194423a78b753c53bb7d68585fe165a06f240da0a95f12c4",
+  "topology": "Six independent Besu JVM processes and six independent Node/Python workers in one isolated Linux runner; no host ports published"
+}

@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-10-31T11:45:40.421Z",
+  "status": "passed",
+  "mode": "native-besu-worker-and-validator-recovery",
+  "configPath": "/workspace/HAC/.runtime/besu-live/run-20261031-339c6bd9/network.json",
+  "chainId": 1337,
+  "steps": [
+    {
+      "name": "six actual Besu endpoints share a QBFT ledger",
+      "passed": true,
+      "nodes": [
+        {
+          "id": "N1",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 469,
+          "peers": 5
+        },
+        {
+          "id": "N2",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 469,
+          "peers": 5
+        },
+        {
+          "id": "N3",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 469,
+          "peers": 5
+        },
+        {
+          "id": "N4",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 469,
+          "peers": 5
+        },
+        {
+          "id": "N5",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 469,
+          "peers": 5
+        },
+        {
+          "id": "N6",
+          "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+          "head": 469,
+          "peers": 5
+        }
+      ],
+      "commonHeight": 469,
+      "commonHash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa",
+      "nodeHashes": [
+        {
+          "id": "N1",
+          "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+        },
+        {
+          "id": "N2",
+          "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+        },
+        {
+          "id": "N3",
+          "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+        },
+        {
+          "id": "N4",
+          "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+        },
+        {
+          "id": "N5",
+          "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+        },
+        {
+          "id": "N6",
+          "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+        }
+      ],
+      "validators": [
+        "0x64812e459401a5a368d113e53ad948e32031e844",
+        "0x6accb610b16ca44ac9feadecc389059570006b9f",
+        "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+        "0x966576339616983847d49599f0a23cb0487620f5",
+        "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+        "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+      ]
+    },
+    {
+      "name": "N5 worker stopped while its validator remains available",
+      "passed": true,
+      "workerBefore": {
+        "pid": 2745,
+        "startTicks": "16651"
+      },
+      "epoch": {
+        "id": "N5",
+        "required": "8",
+        "published": "8",
+        "generation": "3"
+      }
+    },
+    {
+      "name": "unpublished required epoch prevents encryption without creating output",
+      "passed": true,
+      "before": {
+        "id": "N5",
+        "required": "8",
+        "published": "8",
+        "generation": "3"
+      },
+      "pending": {
+        "id": "N5",
+        "required": "9",
+        "published": "8",
+        "generation": "3"
+      }
+    },
+    {
+      "name": "restarted N5 worker reconciles the missed request and rekeys independently",
+      "passed": true,
+      "before": {
+        "id": "N5",
+        "required": "8",
+        "published": "8",
+        "generation": "3"
+      },
+      "after": {
+        "id": "N5",
+        "required": "9",
+        "published": "9",
+        "generation": "4"
+      },
+      "workerBefore": {
+        "pid": 2745,
+        "startTicks": "16651"
+      },
+      "workerAfter": {
+        "pid": 3376,
+        "startTicks": "30252"
+      }
+    },
+    {
+      "name": "five remaining validators continue QBFT while N4 worker survives RPC loss",
+      "passed": true,
+      "worker": {
+        "pid": 2744,
+        "startTicks": "16651"
+      },
+      "checkpointBefore": 490,
+      "baselineAfterStop": 490,
+      "headWhileStopped": 493,
+      "blocksAdvanced": 3,
+      "retryMessages": [
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization",
+        "N4: ledger state changed or RPC unavailable; retrying synchronization"
+      ]
+    },
+    {
+      "name": "N4 validator catches up and the same worker resumes ledger processing",
+      "passed": true,
+      "workerBefore": {
+        "pid": 2744,
+        "startTicks": "16651"
+      },
+      "workerAfter": {
+        "pid": 2744,
+        "startTicks": "16651"
+      },
+      "checkpointBefore": 490,
+      "checkpointAfter": 497,
+      "network": {
+        "nodes": [
+          {
+            "id": "N1",
+            "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+            "head": 496,
+            "peers": 5
+          },
+          {
+            "id": "N2",
+            "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+            "head": 496,
+            "peers": 5
+          },
+          {
+            "id": "N3",
+            "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+            "head": 496,
+            "peers": 5
+          },
+          {
+            "id": "N4",
+            "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+            "head": 496,
+            "peers": 5
+          },
+          {
+            "id": "N5",
+            "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+            "head": 496,
+            "peers": 5
+          },
+          {
+            "id": "N6",
+            "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+            "head": 496,
+            "peers": 5
+          }
+        ],
+        "commonHeight": 496,
+        "commonHash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb",
+        "nodeHashes": [
+          {
+            "id": "N1",
+            "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+          },
+          {
+            "id": "N2",
+            "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+          },
+          {
+            "id": "N3",
+            "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+          },
+          {
+            "id": "N4",
+            "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+          },
+          {
+            "id": "N5",
+            "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+          },
+          {
+            "id": "N6",
+            "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+          }
+        ],
+        "validators": [
+          "0x64812e459401a5a368d113e53ad948e32031e844",
+          "0x6accb610b16ca44ac9feadecc389059570006b9f",
+          "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+          "0x966576339616983847d49599f0a23cb0487620f5",
+          "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+          "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+        ]
+      }
+    }
+  ],
+  "managerCalls": [
+    {
+      "script": "agents.sh",
+      "action": "stop",
+      "id": "N5",
+      "recovery": false,
+      "startedAt": "2026-10-31T11:45:40.644Z",
+      "stdout": "N5: worker stopped\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T11:45:42.345Z"
+    },
+    {
+      "script": "agents.sh",
+      "action": "start",
+      "id": "N5",
+      "recovery": false,
+      "startedAt": "2026-10-31T11:45:58.761Z",
+      "stdout": "N5: launched automatic worker PID 3376\nWorker processes are alive; ledger and synchronization readiness have not been asserted\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T11:45:59.475Z"
+    },
+    {
+      "script": "network.sh",
+      "action": "stop",
+      "id": "N4",
+      "recovery": false,
+      "startedAt": "2026-10-31T11:46:22.851Z",
+      "stdout": "N4: stopped\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T11:46:23.202Z"
+    },
+    {
+      "script": "network.sh",
+      "action": "start",
+      "id": "N4",
+      "recovery": false,
+      "startedAt": "2026-10-31T11:46:32.267Z",
+      "stdout": "N4: launched PID 3519\nN4: ready (chain 1337)\n",
+      "exitCode": 0,
+      "completedAt": "2026-10-31T11:46:38.671Z"
+    }
+  ],
+  "boundaries": {
+    "chain": "Six actual Besu endpoints",
+    "synchronization": "Existing independent workers only",
+    "data": "No database, keystore, or epoch deletion"
+  },
+  "contractAddress": "0x0908cda7616270686CF974eE0640B418ed174041",
+  "initialNetwork": {
+    "nodes": [
+      {
+        "id": "N1",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 469,
+        "peers": 5
+      },
+      {
+        "id": "N2",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 469,
+        "peers": 5
+      },
+      {
+        "id": "N3",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 469,
+        "peers": 5
+      },
+      {
+        "id": "N4",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 469,
+        "peers": 5
+      },
+      {
+        "id": "N5",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 469,
+        "peers": 5
+      },
+      {
+        "id": "N6",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 469,
+        "peers": 5
+      }
+    ],
+    "commonHeight": 469,
+    "commonHash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa",
+    "nodeHashes": [
+      {
+        "id": "N1",
+        "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+      },
+      {
+        "id": "N2",
+        "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+      },
+      {
+        "id": "N3",
+        "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+      },
+      {
+        "id": "N4",
+        "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+      },
+      {
+        "id": "N5",
+        "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+      },
+      {
+        "id": "N6",
+        "hash": "0x21f31ef03626ebb90302d901235d82a7fa8a81b344864e5d3ec23f2061d9f1fa"
+      }
+    ],
+    "validators": [
+      "0x64812e459401a5a368d113e53ad948e32031e844",
+      "0x6accb610b16ca44ac9feadecc389059570006b9f",
+      "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+      "0x966576339616983847d49599f0a23cb0487620f5",
+      "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+      "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+    ]
+  },
+  "offlineEpoch": {
+    "id": "N5",
+    "required": "9",
+    "published": "8",
+    "generation": "3"
+  },
+  "recoveredEpoch": {
+    "id": "N5",
+    "required": "9",
+    "published": "9",
+    "generation": "4"
+  },
+  "beforeValidatorStop": {
+    "nodes": [
+      {
+        "id": "N1",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 490,
+        "peers": 5
+      },
+      {
+        "id": "N2",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 490,
+        "peers": 5
+      },
+      {
+        "id": "N3",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 490,
+        "peers": 5
+      },
+      {
+        "id": "N4",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 490,
+        "peers": 5
+      },
+      {
+        "id": "N5",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 490,
+        "peers": 5
+      },
+      {
+        "id": "N6",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 490,
+        "peers": 5
+      }
+    ],
+    "commonHeight": 490,
+    "commonHash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3",
+    "nodeHashes": [
+      {
+        "id": "N1",
+        "hash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3"
+      },
+      {
+        "id": "N2",
+        "hash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3"
+      },
+      {
+        "id": "N3",
+        "hash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3"
+      },
+      {
+        "id": "N4",
+        "hash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3"
+      },
+      {
+        "id": "N5",
+        "hash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3"
+      },
+      {
+        "id": "N6",
+        "hash": "0x2d24bd354acd2da26ff69c5f78012b18bf91167687bc1991bfc4fe89eaf761a3"
+      }
+    ],
+    "validators": [
+      "0x64812e459401a5a368d113e53ad948e32031e844",
+      "0x6accb610b16ca44ac9feadecc389059570006b9f",
+      "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+      "0x966576339616983847d49599f0a23cb0487620f5",
+      "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+      "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+    ]
+  },
+  "finalNetwork": {
+    "nodes": [
+      {
+        "id": "N1",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 496,
+        "peers": 5
+      },
+      {
+        "id": "N2",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 496,
+        "peers": 5
+      },
+      {
+        "id": "N3",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 496,
+        "peers": 5
+      },
+      {
+        "id": "N4",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 496,
+        "peers": 5
+      },
+      {
+        "id": "N5",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 496,
+        "peers": 5
+      },
+      {
+        "id": "N6",
+        "client": "besu/v25.9.0/linux-x86_64/openjdk-java-21",
+        "head": 496,
+        "peers": 5
+      }
+    ],
+    "commonHeight": 496,
+    "commonHash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb",
+    "nodeHashes": [
+      {
+        "id": "N1",
+        "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+      },
+      {
+        "id": "N2",
+        "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+      },
+      {
+        "id": "N3",
+        "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+      },
+      {
+        "id": "N4",
+        "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+      },
+      {
+        "id": "N5",
+        "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+      },
+      {
+        "id": "N6",
+        "hash": "0x94027a7ebb771286264984820a5584fa83d257861cb63a4511fd2bcbce2447bb"
+      }
+    ],
+    "validators": [
+      "0x64812e459401a5a368d113e53ad948e32031e844",
+      "0x6accb610b16ca44ac9feadecc389059570006b9f",
+      "0x89e1344374a38e97ae085ca1c19bd8758455a2b5",
+      "0x966576339616983847d49599f0a23cb0487620f5",
+      "0xa357633d2d51faeb981cbd00debfcb5f2adb9329",
+      "0xef32e08d81b0a27471b566c2f2171b8e841407e2"
+    ]
+  },
+  "finalEpochs": [
+    {
+      "id": "N1",
+      "required": "0",
+      "published": "0",
+      "generation": "1"
+    },
+    {
+      "id": "N2",
+      "required": "1",
+      "published": "1",
+      "generation": "2"
+    },
+    {
+      "id": "N3",
+      "required": "2",
+      "published": "2",
+      "generation": "2"
+    },
+    {
+      "id": "N4",
+      "required": "6",
+      "published": "6",
+      "generation": "4"
+    },
+    {
+      "id": "N5",
+      "required": "9",
+      "published": "9",
+      "generation": "4"
+    },
+    {
+      "id": "N6",
+      "required": "6",
+      "published": "6",
+      "generation": "4"
+    }
+  ],
+  "completedAt": "2026-10-31T11:46:43.225Z"
+}
